@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Automotive Risk Assessment Payload v3.1 (schema_version 2.0)",
+  "author": "David Oertel",
+  "license": "MIT",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "case",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0",
+        "2.0"
+      ]
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "general_risk": {
+          "type": "boolean",
+          "default": true
+        },
+        "probability": {
+          "type": "boolean",
+          "default": false
+        },
+        "containment": {
+          "type": "boolean",
+          "default": false
+        },
+        "detection_model": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "source_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "part_number": {
+          "type": "string"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "process": {
+          "type": "string"
+        },
+        "assessors": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "assessment_date": {
+          "type": "string"
+        },
+        "internal_requirement": {
+          "type": "string"
+        },
+        "customer_requirement": {
+          "type": "string"
+        },
+        "people_safety": {
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        "safety_assessment_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "risk_summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "evaluation_explanation": {
+          "type": "string"
+        },
+        "conclusion": {
+          "type": "string"
+        },
+        "primary_risk_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Optional customer/form delivery quantity (NOT automatically N0)."
+        },
+        "quantity_meaning": {
+          "type": "string"
+        },
+        "n0": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Optional suspect population N0 (required only for closed containment balance)."
+        },
+        "base_unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Required only if containment or detection_model is active."
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO-8601 timestamp with timezone offset."
+        },
+        "cohorts_linked_to_n0": {
+          "type": "boolean"
+        },
+        "population_disjoint_confirmed": {
+          "type": "boolean"
+        },
+        "units_confirmed": {
+          "type": "boolean"
+        },
+        "scope_confirmed": {
+          "type": "boolean"
+        },
+        "metadata_confirmed": {
+          "type": "boolean"
+        },
+        "risk_inputs_confirmed": {
+          "type": "boolean"
+        },
+        "as_of_confirmed": {
+          "type": "boolean"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "impact": {
+          "type": "object"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "locator"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "chat",
+              "web",
+              "measurement"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array"
+    },
+    "actions": {
+      "type": "array"
+    },
+    "probability_chains": {
+      "type": "array"
+    },
+    "population": {
+      "type": "array"
+    },
+    "cohorts": {
+      "type": "array"
+    },
+    "fmea": {
+      "type": "array"
+    },
+    "scenarios": {
+      "type": "array"
+    },
+    "conflicts": {
+      "type": "array"
+    },
+    "evidence_images": {
+      "type": "array"
+    },
+    "template_cells": {
+      "type": "object"
+    }
+  }
+}

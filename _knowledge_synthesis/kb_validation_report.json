@@ -1,0 +1,193 @@
+{
+  "author": "David Oertel",
+  "license": "MIT",
+  "summary": {
+    "files_checked": 20,
+    "files_passed": 20,
+    "files_failed": 0,
+    "total_warnings": 0,
+    "global_max_section_chars": 1093
+  },
+  "files": [
+    {
+      "path": "00_llm_master_compendium_8d_and_quality.md",
+      "chars": 4377,
+      "section_count": 4,
+      "max_section_chars": 1020,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "01_core_8d_workflow_and_tools/01_pre8d_triage_and_l1_l4_routing.md",
+      "chars": 2807,
+      "section_count": 3,
+      "max_section_chars": 853,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "01_core_8d_workflow_and_tools/02_d0_to_d8_automotive_tool_catalog.md",
+      "chars": 2999,
+      "section_count": 3,
+      "max_section_chars": 926,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "01_core_8d_workflow_and_tools/03_seven_tool_and_skill_orchestration.md",
+      "chars": 3302,
+      "section_count": 3,
+      "max_section_chars": 1093,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "01_core_8d_workflow_and_tools/04_ishikawa_5why_mermaid_and_vision_playbook.md",
+      "chars": 2737,
+      "section_count": 3,
+      "max_section_chars": 936,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/01_iatf_16949_and_iso_9001_problem_solving.md",
+      "chars": 1682,
+      "section_count": 2,
+      "max_section_chars": 657,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/02_vda_volume_8d_and_self_assessment_criteria.md",
+      "chars": 3301,
+      "section_count": 3,
+      "max_section_chars": 1027,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/03_vda_complaint_process_and_qdx_summary.md",
+      "chars": 1744,
+      "section_count": 2,
+      "max_section_chars": 734,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/04_vda_field_failure_analysis_and_ntf.md",
+      "chars": 1608,
+      "section_count": 2,
+      "max_section_chars": 732,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/05_vda_lessons_learned_and_read_across.md",
+      "chars": 1474,
+      "section_count": 2,
+      "max_section_chars": 634,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/06_aiag_cqi_20_effective_problem_solving_guide.md",
+      "chars": 1476,
+      "section_count": 2,
+      "max_section_chars": 621,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/07_aiag_cqi_18_error_proofing_guide.md",
+      "chars": 1858,
+      "section_count": 2,
+      "max_section_chars": 830,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "02_vda_aiag_iatf_standards/08_vda_6_3_p6_p7_and_core_tools_2024_2026.md",
+      "chars": 1974,
+      "section_count": 2,
+      "max_section_chars": 835,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "03_oem_csr_and_compliance/01_oem_csr_timelines_and_escalation_triggers.md",
+      "chars": 1899,
+      "section_count": 2,
+      "max_section_chars": 838,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "03_oem_csr_and_compliance/02_tisax_vda20_eu_ai_act_and_legal_wording.md",
+      "chars": 1943,
+      "section_count": 2,
+      "max_section_chars": 859,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "04_risk_assessment_and_safety/01_automotive_risk_assessment_methodology.md",
+      "chars": 2010,
+      "section_count": 2,
+      "max_section_chars": 841,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "04_risk_assessment_and_safety/02_severity_probability_scales_and_pscr_triggers.md",
+      "chars": 1713,
+      "section_count": 2,
+      "max_section_chars": 716,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "04_risk_assessment_and_safety/03_risk_assessment_operational_rules.md",
+      "chars": 1583,
+      "section_count": 2,
+      "max_section_chars": 634,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "05_ux_and_coaching_patterns/01_partner_ux_and_psychological_safety.md",
+      "chars": 1930,
+      "section_count": 2,
+      "max_section_chars": 923,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "05_ux_and_coaching_patterns/02_anti_sycophancy_and_coaching_dialogues.md",
+      "chars": 1938,
+      "section_count": 2,
+      "max_section_chars": 851,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    }
+  ]
+}

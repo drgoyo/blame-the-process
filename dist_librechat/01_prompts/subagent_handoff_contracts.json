@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0",
+  "author": "David Oertel",
+  "license": "MIT",
+  "platform": "LibreChat (>= v0.8.8, recommended v0.8.9+)",
+  "subagents": [
+    {
+      "subagent_id": "internal_spec_rag",
+      "display_name": "Internal Spec RAG",
+      "mandatory": false,
+      "share_files": false,
+      "purpose": "Optional enterprise RAG or MCP subagent providing proprietary engineering, material, coating, and test specifications without exposing active 8D case uploads.",
+      "trigger_phases": [
+        "D2 Spec-vs-Actual comparison",
+        "D4 physical tolerance verification",
+        "D5 corrective action feasibility",
+        "Risk Assessment internal requirement check"
+      ],
+      "handoff_contract": {
+        "input": {
+          "part_family_or_material_code": "string (anonymized where external)",
+          "characteristic_under_review": "string",
+          "question": "string"
+        },
+        "output": {
+          "spec_reference": "string",
+          "nominal_and_tolerance": "string",
+          "verification_method": "string",
+          "status": "VERIFIED | MISSING_DATA | NOT_CONFIGURED"
+        }
+      },
+      "fallback_if_unconfigured": "Mark specification threshold as [DATA MISSING] and prompt the Quality Engineer to upload the applicable drawing or spec excerpt into /mnt/data."
+    }
+  ],
+  "notes": "All other domain capabilities (Web Search, FMEA AP/Control Plan/PPA, VDA 6.3 P6/P7 Auditing) are handled natively by LibreChat tools and modular Python skills."
+}

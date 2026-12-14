@@ -1,0 +1,23 @@
+# Python & uv runtime
+__pycache__/
+*.py[codz]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Environment & local secrets
+.env
+.env.*
+
+# Release archives are attached as GitHub Release assets, not tracked in Git
+releases/*.zip
+releases/*.sha256
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
