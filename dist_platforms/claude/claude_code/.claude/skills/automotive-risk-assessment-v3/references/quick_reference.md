@@ -1,8 +1,8 @@
-# Quick Reference - `automotive-risk-assessment-v3` (v1.2.0)
+# Quick Reference - `automotive-risk-assessment-v3` (v1.5.0)
 
-- **Author:** `David Oertel` | **License:** `MIT` | **Standard:** `agentskills.io`
+- **Author:** `drgoyo` | **License:** `MIT` | **Standard:** `agentskills.io`
 - **Normative Scope:** ISO 31000, VDA PSCR, AIAG-VDA FMEA 2019
-- **Summary:** 4-module Automotive Risk Assessment v3.1 (5x5 matrix without N0 lock, FMEA_ORDINAL_ONLY guard, disjoint containment balance, 95% Wilson cap, PSCR gate) exported to clean .xlsx.
+- **Summary:** 4-module Automotive Risk Assessment v3.1 (5x5 without N0 lock, FMEA_ORDINAL_ONLY guard, disjoint balance, 95% Wilson cap, PSCR). Do not use for 4-level D0 rating.
 
 ## Bundled Scripts
 - `scripts/risk_excel_generator_v3_1.py`

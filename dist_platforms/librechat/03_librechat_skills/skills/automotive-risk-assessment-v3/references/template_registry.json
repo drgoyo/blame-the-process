@@ -1,8 +1,8 @@
 {
   "schema_version": "3.0",
-  "author": "David Oertel",
+  "author": "drgoyo",
   "license": "MIT",
-  "generated_at_utc": "2026-12-14T23:40:46.523436+00:00",
+  "generated_at_utc": "2026-12-15T21:58:23.069272+00:00",
   "supported_languages": [
     "en"
   ],
@@ -36,8 +36,8 @@
         }
       },
       "relative_path": "references/templates/Automotive_Risk_Assessment_Template_EN.xlsx",
-      "sha256": "33bfc79a9fd3a9d12b3846f5069f95be53269152cb77f6d83ddc3bc2d73fc7ee",
-      "size_bytes": 10251,
+      "sha256": "6b51bed8436881dd6293e04592dbbb27ca1245812e2c44782b5a90f751daefc2",
+      "size_bytes": 10246,
       "sheets": [
         "Module 1 - 5x5 Matrix",
         "Module 2 - Occurrence & Wilson",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic CLI runner for Automotive Risk Assessment v3.1.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -18,7 +18,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from risk_excel_generator_v3_1 import evaluate_and_export, reexport_existing_xlsx  # noqa: E402
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 

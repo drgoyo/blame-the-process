@@ -1,6 +1,6 @@
 """Deterministic multimodal vision evidence ingestor with strict observation/hypothesis guardrails.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -19,7 +19,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from case_kb_manager import DEFAULT_BRIEFING_PATH, DEFAULT_MASTER_PATH, save_master, sha256_file
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 VALID_MODALITIES: tuple[str, ...] = (

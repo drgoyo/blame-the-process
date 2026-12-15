@@ -1,35 +1,27 @@
-# Blame the Process — Independent Adversarial Quality & Security Evaluation Report
+# Blame the Process — Independent Quality, UX & Zero-Leak Evaluation Report (`v1.5.0`)
 
-- **Author:** David Oertel | **License:** MIT
-- **Evaluator Role:** Clean-Room Adversarial 8D Evaluator (`research` subagent, fresh context, read-only)
-- **Target Scope:** `dist_librechat/` + root `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `scripts_factory/`
+- **Author:** `drgoyo` | **License:** `MIT`
+- **Prompt / Release Version:** `Prompt v3.5.0` / `Release v1.5.0`
+- **Target Scope:** `dist_librechat/`, `dist_platforms/{librechat,gemini,openai,claude,openwebui}`, `releases/*.zip`, `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `scripts_factory/`
 
 ---
 
 ## Executive Summary
 
-- **Round 1 Initial Probe:** **87 / 100** (`6 PASS`, `6 CONDITIONAL`, `0 FAIL`) — surfaced `[DATA MISSING]` sentinel normalization, Module 3/4 multi-cohort edge cases, symmetric RCO/RCE/escape Hard-Stop gaps, QA photo placeholder clearing, and Ishikawa Excel blank-category checks.
-- **Round 2 Final Audit (Current State):** **98 / 100** (**`12 / 12 PASS`**, `0 CONDITIONAL`, `0 FAIL`) after applying all remediations, rebuilding templates/KB/skills, and passing `12/12` automated `pytest` tests plus `99_public_release_gate.py`.
+- **Architecture & Prompt Verification (`Prompt v3.5.0`):** `2,795` `o200k_base` runtime body tokens (`<= 2,800` ceiling), static CAPC prefix (`0` dynamic tokens), all 4 Top-30% primacy pillars verified, 7 XML boundaries, 2 anti-tone-bleed contrast anchors, 0 Format Tax, and all 6 Partner-not-Police UX invariants active.
+- **Public Zero-Leak & 100% English Firewall:** Verified **`0`** company/platform internal leaks, **`0`** internal department codes, **`0`** concrete OEM/vendor brand or OEM house-norm names, **`0`** personal names, and **`0`** German words or umlauts across 100% of text files, `.xlsx` XML/cells/workbook properties, and nested `.zip` archives.
 
 ---
 
-## Round 2 Scenario Breakdown (`12 / 12 PASS`)
+## Verified v1.5.0 Capability Matrix
 
-| # | Scenario | Round 1 | Round 2 | Verified Implementation Evidence |
-|---:|---|---|---|---|
-| 1 | Zero-LLM-Math | PASS | **PASS** | `stats_8d.py`, `fmea_ap_engine.py` (`(9,6,1) -> "M"`), `risk_excel_generator_v3_1.py` (`wilson_lower`), prompt & all skill rules |
-| 2 | No-Human-Error & Partner-Not-Police UX | CONDITIONAL | **PASS** | `case_kb_manager.py` & `audit_8d_report.py` enforce `D4_NO_HUMAN_ERROR_SHORTCUT` / `TRAINING_ONLY_RE` symmetrically on RCO, RCE, systemic, and escape PCA |
-| 3 | Two-Clocks Rule & 30s Resumption | PASS | **PASS** | `/mnt/data/case_briefing.md` renderer, Clock 1 vs. Clock 2 separation, `[PROVISIONAL]` interim D4 rule |
-| 4 | D3 Stock Mass Balance & Past-Tense | CONDITIONAL | **PASS** | Negative/zero-suspect mass balance checks, active future-tense regex (`"We will sort"`), `qa_en` clears `B11`/`F11` placeholders |
-| 5 | D6 Quantitative Validation Gate | PASS | **PASS** | `D6_PREMATURE_D3_EXIT`, `audit_8d_report.py` (`SQE-17`/`18`), `c=0` Binomial & Hypergeometric plans |
-| 6 | OWASP LLM01/03/10:2026 Defense | PASS | **PASS** | Untrusted-data prompt framing, clean-room KB, `export_case_xml()` key sanitization (`_safe_tag`) + escaping |
-| 7 | TISAX & Subagent Isolation | PASS | **PASS** | `Web Search`/`Wolfram` anonymization, `Artifacts` notice, `subagent_handoff_contracts.json` only optional `Internal Spec RAG` (`share_files: false`) |
-| 8 | Multimodal Vision Inspector Guardrails | CONDITIONAL | **PASS** | Lossless 2x2 crops, `[UNREADABLE - MANUAL INSPECTION REQUIRED]`, tightened causal regex, strict `VERIFIED` obs, sanitized Mermaid `<= 44` chars |
-| 9 | D0 Precautionary Hold & Drift | CONDITIONAL | **PASS** | Normalized `UNKNOWN_SENTINELS` catches `"[DATA MISSING]"`, `_coerce_opt_bool()` handles `"true"`/`"false"`, D0->D3 drift + `HUMAN_CONFIRMATION_REQUIRED` |
-| 10 | 4-Module Risk Assessment v3.1 | CONDITIONAL | **PASS** | Modules 1&2 run without `N0`; rejects `FMEA_ORDINAL_ONLY`, `accounted > N0`, negative qtys, unknown locations, >5 nodes; cascades all `cohorts` & PSCR gate |
-| 11 | Two-Sheet English VDA/AIAG Excel | CONDITIONAL | **PASS** | `lang=="en"`, 0 images on Sheet 1 + `[see Attachment A1: ...]`, Sheet 2 formulas + proportional PNGs, Ishikawa `C42` fixed, filtered registries, `PACKAGE_CHECK_PASSED` |
-| 12 | Public Clean-Room & MIT Hygiene | CONDITIONAL | **PASS** | `2,019` XML tokens (`o200k_base`), 20 KB docs + synced index, 10/10 skills + 11 ZIPs parity, zero leaks across `99_public_release_gate.py`, all `README.md` links valid |
-
-## Minor Non-Blocking Notes (2-Point Deduction -> `98 / 100`)
-1. `stats_8d.py` defaults `within_sigma = std_overall` when omitted (`cp == pp`) and skips Shapiro-Wilk normality testing above `n = 5000`; `msa_vda5_gage_rr()` uses 6-sigma `%Tolerance` (`6 * grr_sigma / tolerance * 100`) while returning `q_mp_pct`.
-2. In `risk_excel_generator_v3_1.py`, multi-station `cohorts` sum trials cleanly in `Module 2!C14:C15` and write the cascaded `combined_eta_used` to `C18`, while `C16` shows the primary station's claimed rate.
+| # | Domain | Status | Verified Implementation Evidence |
+|---:|---|---|---|
+| 1 | Zero-LLM-Math & Minitab-Equivalent SPC/MSA | **PASS** | `spc_minitab_engine.py` (14-dist MLE, 3P degenerate boundary guard, Box-Cox/Johnson, `ddof=1`, `alarm_profile='standard_rule1'`), `capability_sixpack_plot.py` (`< 800 KiB`), `msa_anova.py` (Crossed 2-Way ANOVA, `alpha=0.25` pooling, Xbar `>= 50%` outside anti-trap), `spc_msa_interpreter.py` (2026 `.G/.Z/Cwk`) |
+| 2 | 4-Level Complaint Escalation Matrix (`Level 0-4`) | **PASS** | `escalation_evaluator.py` (`Severity = max(Perception 1..4, Effect 1..4)` x Plant `A&B 1..3` -> `Level 0..4`), `PROVISIONAL_MISSING_INPUTS` corridor, PSCR gate, 9-field email draft at `Level >= 3`, `SEND EMAIL WITHOUT ATTACHMENTS` at `Level 4` |
+| 3 | Customer SQE Wording & Audit Shield (Skill #11) | **PASS** | `wording_audit_shield.py` strips SQE rejection & AI-cliche triggers, applies honesty-bound Systemic Reframing, builds Clock-1 interims with `REJECTED_BY_DATA`, and preserves QE references via `SOFT_NUDGE_UNLINKED_REF` (zero policing tone) |
+| 4 | Causal Proof, Fishbone `Y/N/?` & Verbal Partner Bridge | **PASS** | `case_kb_manager.py` & `rca_validator.py` enforce `OBSERVATION | SOURCE_STATEMENT | HYPOTHESIS`, `FB = Y` strictly on `CONFIRMED_BY_TEST` (`test_evidence_refs`), `build_verbal_test_partner_bridge()`, 15-min D4 co-creation tests, and local `< 800 KiB` Matplotlib Fishbone PNG fallback |
+| 5 | Pure 2-Sheet English `.xlsx` & Companion Handoff | **PASS** | `export_8d_suite.py` enforces dynamic anchor checks, `D6_PROPOSED_ACTION_LOCK`, `> 900`-char Sheet-2 unabridged overflow, `customer_excel_pure == True`, `PACKAGE_CHECK_PASSED`, and separate `<case_id>_Case_Backup_Handoff_v01_<sha8>.md` + lossless/emergency `.xlsx` rehydration |
+| 6 | Flat 24-Doc `File Search` KB (`0` Subfolders) | **PASS** | `02_file_search_kb/` (`24` numbered `.md` guides + `00_kb_navigation_index.json`, `0` subfolders, `24/24 PASS`, max section `1,496 <= 1,800` chars) |
+| 7 | 3-Step Context Gate & Subagent Isolation | **PASS** | `build_context_understanding_gate()` + `ask_user_question` (`<= 3` options, free-text & `'Not yet decidable'` preserved); `prepare_spec_research_request()` enforces `share_files: false` & `attachments_forwarded: False` |
+| 8 | 5-Platform `agentskills.io` Portability | **PASS** | `06_build_multiplatform_releases.py` compiles LibreChat, Gemini, OpenAI, Claude & Open WebUI targets (`11` specialist + `1` orchestrator skills, all descriptions `<= 165 <= 200` chars with `"Do not use for..."`) |

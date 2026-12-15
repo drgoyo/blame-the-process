@@ -1,89 +1,113 @@
 {
-  "author": "David Oertel",
+  "author": "drgoyo",
   "license": "MIT",
+  "flat_layout_verified": true,
+  "subdirectories_count": 0,
+  "subdirectories": [],
   "summary": {
-    "files_checked": 20,
-    "files_passed": 20,
+    "files_checked": 24,
+    "files_passed": 24,
     "files_failed": 0,
+    "subdirectories_count": 0,
+    "total_chars": 59031,
+    "total_sections": 60,
     "total_warnings": 0,
-    "global_max_section_chars": 1093
+    "global_max_section_chars": 1496
   },
   "files": [
     {
       "path": "00_llm_master_compendium_8d_and_quality.md",
-      "chars": 5467,
+      "chars": 5454,
       "section_count": 5,
-      "max_section_chars": 1057,
+      "max_section_chars": 1136,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "01_core_8d_workflow_and_tools/01_pre8d_triage_and_l1_l4_routing.md",
-      "chars": 2807,
+      "path": "11_pre8d_triage_and_l1_l4_routing.md",
+      "chars": 2834,
       "section_count": 3,
-      "max_section_chars": 853,
+      "max_section_chars": 836,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "01_core_8d_workflow_and_tools/02_d0_to_d8_automotive_tool_catalog.md",
-      "chars": 2999,
+      "path": "12_d0_to_d8_automotive_tool_catalog.md",
+      "chars": 3096,
       "section_count": 3,
-      "max_section_chars": 926,
+      "max_section_chars": 942,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "01_core_8d_workflow_and_tools/03_seven_tool_and_skill_orchestration.md",
-      "chars": 3302,
+      "path": "13_seven_tool_and_skill_orchestration.md",
+      "chars": 3226,
       "section_count": 3,
-      "max_section_chars": 1093,
+      "max_section_chars": 1066,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "01_core_8d_workflow_and_tools/04_ishikawa_5why_mermaid_and_vision_playbook.md",
-      "chars": 2737,
+      "path": "14_ishikawa_5why_mermaid_and_vision_playbook.md",
+      "chars": 2619,
       "section_count": 3,
-      "max_section_chars": 936,
+      "max_section_chars": 815,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/01_iatf_16949_and_iso_9001_problem_solving.md",
-      "chars": 1682,
+      "path": "15_capability_sixpack_and_msa_guide.md",
+      "chars": 3294,
+      "section_count": 3,
+      "max_section_chars": 1021,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "16_causal_evidence_status_and_excel_projection_guide.md",
+      "chars": 2898,
+      "section_count": 3,
+      "max_section_chars": 910,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "21_iatf_16949_and_iso_9001_problem_solving.md",
+      "chars": 1650,
       "section_count": 2,
-      "max_section_chars": 657,
+      "max_section_chars": 669,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/02_vda_volume_8d_and_self_assessment_criteria.md",
-      "chars": 3301,
+      "path": "22_vda_volume_8d_and_self_assessment_criteria.md",
+      "chars": 3282,
       "section_count": 3,
-      "max_section_chars": 1027,
+      "max_section_chars": 1051,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/03_vda_complaint_process_and_qdx_summary.md",
-      "chars": 1744,
+      "path": "23_vda_complaint_process_and_qdx_summary.md",
+      "chars": 1783,
       "section_count": 2,
-      "max_section_chars": 734,
+      "max_section_chars": 735,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/04_vda_field_failure_analysis_and_ntf.md",
-      "chars": 1608,
+      "path": "24_vda_field_failure_analysis_and_ntf.md",
+      "chars": 1617,
       "section_count": 2,
       "max_section_chars": 732,
       "errors": [],
@@ -91,8 +115,8 @@
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/05_vda_lessons_learned_and_read_across.md",
-      "chars": 1474,
+      "path": "25_vda_lessons_learned_and_read_across.md",
+      "chars": 1486,
       "section_count": 2,
       "max_section_chars": 634,
       "errors": [],
@@ -100,8 +124,8 @@
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/06_aiag_cqi_20_effective_problem_solving_guide.md",
-      "chars": 1476,
+      "path": "26_aiag_cqi_20_effective_problem_solving_guide.md",
+      "chars": 1532,
       "section_count": 2,
       "max_section_chars": 621,
       "errors": [],
@@ -109,62 +133,62 @@
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/07_aiag_cqi_18_error_proofing_guide.md",
-      "chars": 1858,
+      "path": "27_aiag_cqi_18_error_proofing_guide.md",
+      "chars": 1876,
       "section_count": 2,
-      "max_section_chars": 830,
+      "max_section_chars": 829,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "02_vda_aiag_iatf_standards/08_vda_6_3_p6_p7_and_core_tools_2024_2026.md",
+      "path": "28_vda_6_3_p6_p7_and_core_tools_2024_2026.md",
+      "chars": 1895,
+      "section_count": 2,
+      "max_section_chars": 725,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "41_customer_csr_timelines_and_escalation_triggers.md",
       "chars": 1974,
       "section_count": 2,
-      "max_section_chars": 835,
+      "max_section_chars": 977,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "03_oem_csr_and_compliance/01_oem_csr_timelines_and_escalation_triggers.md",
-      "chars": 1899,
+      "path": "42_tisax_vda20_eu_ai_act_and_legal_wording.md",
+      "chars": 2001,
       "section_count": 2,
-      "max_section_chars": 838,
+      "max_section_chars": 793,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "03_oem_csr_and_compliance/02_tisax_vda20_eu_ai_act_and_legal_wording.md",
-      "chars": 1943,
+      "path": "51_automotive_risk_assessment_methodology.md",
+      "chars": 2051,
       "section_count": 2,
-      "max_section_chars": 859,
+      "max_section_chars": 845,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "04_risk_assessment_and_safety/01_automotive_risk_assessment_methodology.md",
-      "chars": 2010,
+      "path": "52_severity_probability_scales_and_pscr_triggers.md",
+      "chars": 1738,
       "section_count": 2,
-      "max_section_chars": 841,
+      "max_section_chars": 726,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "04_risk_assessment_and_safety/02_severity_probability_scales_and_pscr_triggers.md",
-      "chars": 1713,
-      "section_count": 2,
-      "max_section_chars": 716,
-      "errors": [],
-      "warnings": [],
-      "status": "PASS"
-    },
-    {
-      "path": "04_risk_assessment_and_safety/03_risk_assessment_operational_rules.md",
-      "chars": 1583,
+      "path": "53_risk_assessment_operational_rules.md",
+      "chars": 1602,
       "section_count": 2,
       "max_section_chars": 634,
       "errors": [],
@@ -172,19 +196,37 @@
       "status": "PASS"
     },
     {
-      "path": "05_ux_and_coaching_patterns/01_partner_ux_and_psychological_safety.md",
-      "chars": 1930,
-      "section_count": 2,
-      "max_section_chars": 923,
+      "path": "54_four_level_complaint_escalation_matrix.md",
+      "chars": 3905,
+      "section_count": 3,
+      "max_section_chars": 1496,
       "errors": [],
       "warnings": [],
       "status": "PASS"
     },
     {
-      "path": "05_ux_and_coaching_patterns/02_anti_sycophancy_and_coaching_dialogues.md",
-      "chars": 1938,
+      "path": "61_partner_ux_and_psychological_safety.md",
+      "chars": 2169,
       "section_count": 2,
-      "max_section_chars": 851,
+      "max_section_chars": 1263,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "62_anti_sycophancy_and_coaching_dialogues.md",
+      "chars": 1806,
+      "section_count": 2,
+      "max_section_chars": 773,
+      "errors": [],
+      "warnings": [],
+      "status": "PASS"
+    },
+    {
+      "path": "63_customer_sqe_wording_and_rejection_triggers.md",
+      "chars": 3243,
+      "section_count": 3,
+      "max_section_chars": 1001,
       "errors": [],
       "warnings": [],
       "status": "PASS"

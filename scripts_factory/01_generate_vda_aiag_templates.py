@@ -13,7 +13,7 @@ Generates 5 zero-PII, zero-macro, Slate-styled `.xlsx` templates under
 
 from __future__ import annotations
 
-__author__ = "David Oertel"
+__author__ = "drgoyo"
 __license__ = "MIT"
 
 import hashlib
@@ -135,8 +135,8 @@ def _style_kv_row(
 
 
 def _set_props(wb: openpyxl.Workbook, title: str, subject: str) -> None:
-    wb.properties.creator = "David Oertel"
-    wb.properties.lastModifiedBy = "David Oertel"
+    wb.properties.creator = "drgoyo"
+    wb.properties.lastModifiedBy = "drgoyo"
     wb.properties.title = title
     wb.properties.subject = subject
 
@@ -818,7 +818,7 @@ def main() -> int:
 
     registry: dict[str, Any] = {
         "schema_version": "3.0",
-        "author": "David Oertel",
+        "author": "drgoyo",
         "license": "MIT",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "supported_languages": ["en"],

@@ -1,6 +1,6 @@
 """Lossless image preparation and quadrant cropping for high-resolution engineering artifacts.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -12,7 +12,7 @@ from typing import Any
 import fitz
 from PIL import Image
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 

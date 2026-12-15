@@ -11,7 +11,7 @@ Mathematically verifies every `<src_id>_inventory.json` and `<src_id>_clean.md` 
    `scan_coverage == 1.0`, zero unaddressed `ghost_pages`, zero unresolved `ocr_required_pages`,
    `not pending_vision`, and zero NUL bytes.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -33,7 +33,7 @@ import docx
 import openpyxl
 from pypdf import PdfReader
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 __author__ = AUTHOR
 __license__ = LICENSE

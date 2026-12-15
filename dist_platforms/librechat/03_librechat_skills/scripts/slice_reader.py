@@ -11,7 +11,7 @@ Provides CLI and Python APIs:
 - `--mark-consumed`: atomically record read `unit_ids` into `<src_id>_inventory.json`
   and optional `case_kb_master.json`, recomputing `scan_coverage = len(consumed) / len(required)`.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 __author__ = AUTHOR
 __license__ = LICENSE

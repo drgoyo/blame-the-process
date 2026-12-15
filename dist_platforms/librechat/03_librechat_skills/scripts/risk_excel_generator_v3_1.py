@@ -8,7 +8,7 @@ Core Invariants:
 - Detection Model: Caps effective detection credit via one-sided 95% Wilson lower bound on challenge trials.
 - Human Decision Integrity: Stamps PENDING_HUMAN_REVIEW, NOT_PERFORMED for release and recall decisions.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -22,7 +22,7 @@ from typing import Any
 
 import openpyxl
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 SCRIPTS_DIR = Path(__file__).resolve().parent

@@ -1,11 +1,11 @@
 ---
 name: 8d-fmea-cp-ppf-advisor
-version: 1.2.0
-author: David Oertel
+version: 1.5.0
+author: drgoyo
 license: MIT
-description: AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), AIAG Control Plan
-  2024 readiness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and VDA Volume 2 PPA /
-  PPAP trigger checks.
+description: AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), Control Plan 2024
+  readiness (Poka-Yoke, Red-Rabbit) & VDA 2 PPA triggers. Do not use for SPC or Gage
+  R&R.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -19,8 +19,7 @@ tools_in_context:
       and PPA triggers.
   optional:
   - tool: file_search
-    purpose: Consult KB-12 (CQI-18) and KB-13 (VDA 6.3 / Core Tools 2024-2026) when
-      detailing prevention rows.
+    purpose: Consult flat KB docs 27_aiag_cqi_18_error_proofing_reference.md and 28_vda_6_3_2023_and_core_tools_2024_2026_reference.md.
 standards_mapped:
 - AIAG-VDA FMEA (2019)
 - AIAG Control Plan (1st Ed. 2024)
@@ -31,14 +30,14 @@ standards_mapped:
 # Skill: 8d-fmea-cp-ppf-advisor
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Author:** `drgoyo` | **License:** `MIT` | **Version:** `1.5.0`
 - **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** AIAG-VDA FMEA (2019), AIAG Control Plan (1st Ed. 2024), VDA Volume 2 PPA (7th Ed. 2026), IEC 82079-1 SAFE
 
 | Tool / Companion | Requirement | Role in Skill |
 | :--- | :--- | :--- |
 | `execute_code` | Required | Run fmea_ap_engine.py deterministically for AP lookup, CP 2024 readiness, and PPA triggers. |
-| `file_search` | Optional | Consult KB-12 (CQI-18) and KB-13 (VDA 6.3 / Core Tools 2024-2026) when detailing prevention rows. |
+| `file_search` | Optional | Consult flat KB docs 27_aiag_cqi_18_error_proofing_reference.md and 28_vda_6_3_2023_and_core_tools_2024_2026_reference.md. |
 
 ## When to Use
 Trigger during D3 rework risk assessment, D4 FMEA reverse-check, D5 Poka-Yoke/PPA planning, and D7 PFMEA + Control Plan 2024 closure.

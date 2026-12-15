@@ -1,11 +1,11 @@
 ---
 name: 8d-vda63-process-auditor
-version: 1.2.0
-author: David Oertel
+version: 1.5.0
+author: drgoyo
 license: MIT
-description: VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with automatic
-  (*) asterisk and <70%/<80% downgrade rules plus a 150-250 word Frame-Lock steelman
-  counter-argument.
+description: VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with (*) and
+  <70%/<80% downgrades plus 150-250w Frame-Lock challenge. Do not use for Excel template
+  export.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -28,7 +28,7 @@ standards_mapped:
 # Skill: 8d-vda63-process-auditor
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Author:** `drgoyo` | **License:** `MIT` | **Version:** `1.5.0`
 - **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** VDA 6.3:2023 (P6/P7), IATF 16949:2016, VDA Volume 20 AIQM
 
@@ -38,13 +38,13 @@ standards_mapped:
 | `artifacts` | Optional | Display P6/P7 audit scorecard and Frame-Lock challenge brief. |
 
 ## When to Use
-Trigger before closing critical OEM 8D reports (Pre-D3/D5/D8), on repeat defects, on L3_RED cases, or when conducting VDA 6.3 P6/P7 process verification.
+Trigger before closing critical customer 8D reports (Pre-D3/D5/D8), on repeat defects, on Level 3/4 escalations, or when conducting VDA 6.3 P6/P7 process verification.
 
 ## Required Execution Checklist
 - [ ] Accept only `{0, 4, 6, 8, 10}` question scores (`None` for non-applicable).
 - [ ] Enforce automatic downgrade to `B` on any `(*)` score=4, non-`(*)` score=0, or element `[70%, 80%)`.
 - [ ] Enforce automatic downgrade to `C` on any `(*)` score=0 or element `< 70%`.
-- [ ] Generate 150-250 word Frame-Lock steelman challenge before final OEM submission.
+- [ ] Generate 150-250 word Frame-Lock steelman challenge before final customer submission.
 
 ## Workflow
 1. Evaluate relevant P6 (Manufacturing) and P7 (Customer Care) audit questions with objective evidence.

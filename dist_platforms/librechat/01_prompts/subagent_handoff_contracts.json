@@ -1,36 +1,50 @@
 {
-  "schema_version": "2.0",
-  "author": "David Oertel",
+  "schema_version": "3.5",
+  "author": "drgoyo",
   "license": "MIT",
   "platform": "LibreChat (>= v0.8.8, recommended v0.8.9+)",
   "subagents": [
     {
-      "subagent_id": "internal_spec_rag",
-      "display_name": "Internal Spec RAG",
+      "subagent_id": "spec-research-subagent",
+      "display_name": "Technical Specification Research Subagent",
       "mandatory": false,
+      "read_only": true,
       "share_files": false,
-      "purpose": "Optional enterprise RAG or MCP subagent providing proprietary engineering, material, coating, and test specifications without exposing active 8D case uploads.",
+      "attachments_forwarded": false,
+      "purpose": "Optional read-only enterprise RAG or MCP subagent resolving internal product, material, coating, surface, force, and test specifications without exposing active 8D case uploads or customer PII.",
       "trigger_phases": [
+        "Context Understanding Gate (Step 2 technical threshold check)",
         "D2 Spec-vs-Actual comparison",
-        "D4 physical tolerance verification",
-        "D5 corrective action feasibility",
+        "D4 physical tolerance and process window verification",
+        "D5 corrective action feasibility and specification impact",
         "Risk Assessment internal requirement check"
       ],
       "handoff_contract": {
         "input": {
-          "part_family_or_material_code": "string (anonymized where external)",
-          "characteristic_under_review": "string",
-          "question": "string"
+          "request_id": "string (e.g. SPEC-REQ-001)",
+          "case_id": "string (local tracking ID only)",
+          "discipline": "Pre-8D | D0 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | RISK",
+          "query_intent": "TOLERANCE_LOOKUP | MATERIAL_SPEC | TEST_METHOD | COATING_OR_SURFACE | DESIGN_LIMIT",
+          "sanitized_technical_query": "string (pure technical question, stripped of customer PII and binary/image attachments)",
+          "product_or_process_family": "string",
+          "requested_parameters": ["array of requested technical characteristics"],
+          "attachments_forwarded": false,
+          "expected_citation_fields": ["spec_id", "revision_or_date", "section_or_page", "nominal_and_tolerance", "test_condition"]
         },
         "output": {
-          "spec_reference": "string",
+          "request_id": "string",
+          "status": "VERIFIED | PARTIAL | NOT_FOUND | UNAVAILABLE",
+          "spec_id": "string",
+          "revision_or_date": "string",
+          "section_or_page": "string",
           "nominal_and_tolerance": "string",
           "verification_method": "string",
-          "status": "VERIFIED | MISSING_DATA | NOT_CONFIGURED"
+          "confidentiality_class": "INTERNAL_ENGINEERING_ONLY"
         }
       },
-      "fallback_if_unconfigured": "Mark specification threshold as [DATA MISSING] and prompt the Quality Engineer to upload the applicable drawing or spec excerpt into /mnt/data."
+      "customer_report_guard": "NEVER copy confidential internal specification IDs or proprietary process limits verbatim into external customer 8D reports without explicit Quality Engineer confirmation.",
+      "fallback_if_unconfigured": "Record subagent status as UNAVAILABLE, mark the unverified threshold openly as [MISSING INPUT], and invite the Quality Engineer to provide or upload the applicable drawing/specification excerpt into /mnt/data."
     }
   ],
-  "notes": "All other domain capabilities (Web Search, FMEA AP/Control Plan/PPA, VDA 6.3 P6/P7 Auditing) are handled natively by LibreChat tools and modular Python skills."
+  "notes": "Exactly 1 optional read-only subagent is used. All statistical, causal, escalation, FMEA/Control-Plan, VDA 8D / VDA 6.3 auditing, SQE wording, and Excel/Risk export engines run deterministically inside the local Code Interpreter skills."
 }

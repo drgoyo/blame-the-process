@@ -1,7 +1,7 @@
 """AIAG-VDA 2019 FMEA Action Priority (AP H/M/L), AIAG Control Plan 2024, and VDA 2 PPA 2026 helper.
 
 Adapted from MIT-licensed concepts in RBraga01/Quality-Engineering-Skills.
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 

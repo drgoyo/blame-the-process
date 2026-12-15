@@ -1,8 +1,8 @@
-# Quick Reference - `8d-initial-escalation-evaluation` (v1.2.0)
+# Quick Reference - `8d-initial-escalation-evaluation` (v1.5.0)
 
-- **Author:** `David Oertel` | **License:** `MIT` | **Standard:** `agentskills.io`
-- **Normative Scope:** AIAG-VDA FMEA (S=8/9/10), VDA PSCR, OEM CSR Escalation Tiers
-- **Summary:** D0/D2/D3 automotive escalation evaluator scoring Severity (SEV-1..4) x Scope (SCOPE-1..4) across L0_GREEN..L3_RED with safety overrides and Precautionary Hold on missing inputs.
+- **Author:** `drgoyo` | **License:** `MIT` | **Standard:** `agentskills.io`
+- **Normative Scope:** Automotive 4-Level Escalation Matrix, VDA PSCR, IATF 16949:2016 (10.2.3)
+- **Summary:** 4-Level complaint escalation evaluator (Severity 1-4 x Internal A&B 1-3 -> Level 0-4), PSCR gate & Level 3/4 9-field email draft. Do not use for 5x5 Risk v3.1.
 
 ## Bundled Scripts
 - `scripts/escalation_evaluator.py`

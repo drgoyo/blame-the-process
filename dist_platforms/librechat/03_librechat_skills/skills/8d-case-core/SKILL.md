@@ -1,10 +1,11 @@
 ---
 name: 8d-case-core
-version: 1.2.0
-author: David Oertel
+version: 1.5.0
+author: drgoyo
 license: MIT
-description: 8D case state, 100% TOC/file/user-input intake & quality gates in /mnt/data/case_kb_master.json;
-  Two-Pass Nav-Maps, numeric fidelity, 30s briefings, 6M blindspots, and QDX XML.
+description: 8D case state, 100% TOC/file/turn intake, 3-step context gate, backup
+  handoff & rehydration in /mnt/data. Do not use for SPC/MSA math or customer wording
+  scans.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -18,11 +19,14 @@ tools_in_context:
       verify_fidelity.py in /mnt/data.
   optional:
   - tool: file_search
-    purpose: Resolve standards references using references/kb_index.json (never query
-      active uploads via File Search).
+    purpose: Resolve flat 24-file KB references via references/kb_index.json (never
+      query active uploads via File Search).
   - tool: ask_user_question
-    purpose: Confirm Pre-8D container choice or resolve open hard-stop blockers (<=
-      3 options).
+    purpose: Run the 3-Step Context Understanding Gate or confirm Pre-8D triage (<=
+      3 options; free-text allowed).
+  - tool: subagent:spec-research-subagent
+    purpose: 'Optional read-only 9-field text handoff (share_files: false, attachments_forwarded:
+      False) for technical specs.'
 standards_mapped:
 - IATF 16949:2016 (10.2.3)
 - VDA Volume 8D (2018)
@@ -33,33 +37,34 @@ standards_mapped:
 # Skill: 8d-case-core
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Author:** `drgoyo` | **License:** `MIT` | **Version:** `1.5.0`
 - **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** IATF 16949:2016 (10.2.3), VDA Volume 8D (2018), VDA Volume 7 QDX, OWASP LLM01:2026
 
 | Tool / Companion | Requirement | Role in Skill |
 | :--- | :--- | :--- |
 | `execute_code` | Required | Run case_kb_manager.py, intake_toc_and_context.py, slice_reader.py, and verify_fidelity.py in /mnt/data. |
-| `file_search` | Optional | Resolve standards references using references/kb_index.json (never query active uploads via File Search). |
-| `ask_user_question` | Optional | Confirm Pre-8D container choice or resolve open hard-stop blockers (<= 3 options). |
+| `file_search` | Optional | Resolve flat 24-file KB references via references/kb_index.json (never query active uploads via File Search). |
+| `ask_user_question` | Optional | Run the 3-Step Context Understanding Gate or confirm Pre-8D triage (<= 3 options; free-text allowed). |
+| `subagent:spec-research-subagent` | Optional | Optional read-only 9-field text handoff (share_files: false, attachments_forwarded: False) for technical specs. |
 
 ## When to Use
-Trigger at D0 intake, on every new upload in /mnt/data, on every substantive user chat turn (user_inputs_ledger), on session resumption (> 24h pause), before phase transitions, or when generating a QDX XML export.
+Trigger at D0 intake, on every new upload (including Case_Backup_Handoff.md or prior .xlsx rehydration), on substantive user chat turns, after > 24h pauses, before discipline gates, or when exporting QDX XML.
 
 ## Required Execution Checklist
-- [ ] Step 1 (Intake & Topological TOC Sync): Register 100% of uploaded artifacts via `ingest_file(..., intake_dir='/mnt/data/intake')` or `intake_toc_and_context.py` to emit `<src_id>_inventory.json` and `<src_id>_clean.md` (plus `<src_id>_nav.md` sidecar on >150 pages or >1.8 MiB) without altering originals.
-- [ ] Step 2 (Mathematical Fidelity Proof): Run `verify_fidelity.py` on every `<src_id>_inventory.json` to verify 100% numeric & sign multiset invariance (`numeric_invariants_ok`) and exact `Lstart-Lend` Nav-Map pointers (`nav_pointers_ok`).
-- [ ] Step 3 (Two-Pass Slicing & 100% Set Reconciliation): Inspect `slice_reader.py --nav-only`, systematically read every unit/sheet/ghost page with `--mark-consumed` (`scan_coverage == 1.0`), resolve `<50`-alnum `ocr_required_pages` or `PENDING_VISION` items, and lock via deterministic `mark_source_complete()`.
-- [ ] Step 4 (User-Input Ledger & Quality Gates): Archive every substantive user turn via `log_user_input()` (`INP-xxx`), resolve to `CONSUMED_100PCT` via `mark_user_input_consumed()` with verified `EV-xxx`, run `audit_case()`, and refresh `/mnt/data/case_briefing.md` via `save_master()`.
+- [ ] Step 1 (Intake, Rehydration & TOC Sync): If a `*_Case_Backup_Handoff_*.md` or prior 8D `.xlsx` is uploaded, run `rehydrate_case_from_backup_or_xlsx()`. Otherwise parse 100% of uploads via `ingest_file(..., intake_dir='/mnt/data/intake')` and verify `verify_fidelity.py` (`numeric_invariants_ok` & `nav_pointers_ok`).
+- [ ] Step 2 (Two-Pass Slicing & User-Input Ledger): Slice multi-page/multi-sheet sources via `slice_reader.py --mark-consumed` (`scan_coverage == 1.0`), tag `register_evidence(..., claim_type=...)`, track D4 `CONFIRMED_BY_TEST` / `REJECTED_BY_DATA` (`register_d4_cause`) and D3-D7 action statuses (`register_action_item`), and log turns via `log_user_input()`.
+- [ ] Step 3 (3-Step Context Understanding Gate): Build `build_context_understanding_gate()` (3-line mirror: `Understood`, `Applicable Technical Specs`, `Open Gaps / Contradictions`) + `ask_user_question` (`<= 3` options, free-text & 'Not yet decidable' allowed; non-blocking on urgent 24h D3). Sanitize any optional `prepare_spec_research_request()` handoff (`attachments_forwarded: False`).
+- [ ] Step 4 (Briefing & Companion Backup Handoff): Refresh `/mnt/data/case_briefing.md` via `save_master()` and emit `<case_id>_Case_Backup_Handoff_v01_<sha8>.md` via `export_case_backup_handoff()` alongside milestones or on user request.
 
 ## Workflow
-1. Initialize or load `/mnt/data/case_kb_master.json` using `create_empty_case()`.
-2. Run `ingest_file(master, path, role, intake_dir='/mnt/data/intake')` (or `intake_toc_and_context.py`) followed immediately by `verify_fidelity.py --inventory /mnt/data/intake/<src_id>_inventory.json`.
-3. For multi-page (>15 pages) or multi-sheet files, run `slice_reader.py --nav-only` and consume all `required_unit_ids` (`--pages`, `--section`, `--sheet`, `--lines` with `--mark-consumed`), resolve any `OCR_OR_VISION_REQUIRED` / `PENDING_VISION` flags via `resolve_ocr_or_vision()`, and verify completion via `mark_source_complete()`.
-4. Log every substantive user turn with `log_user_input()`, bind extracted facts to `EV-xxx` via `mark_user_input_consumed()`, validate `audit_case()` (`0` open `CRITICAL` hard stops), and persist `/mnt/data/case_briefing.md` (with the 100% Context Coverage bar) via `save_master()`.
+1. Initialize/load `/mnt/data/cases/<case_id>/case_kb_master.json` (or `/mnt/data/case_kb_master.json`) or rehydrate seamlessly via `rehydrate_case_from_backup_or_xlsx()`.
+2. Ingest uploaded files non-destructively via `ingest_file()` + `verify_fidelity.py`, consume all `required_unit_ids` via `slice_reader.py --mark-consumed`, and seal via `mark_source_complete()`.
+3. Present the 3-line Context Mirror (`build_context_understanding_gate()`) paired with `ask_user_question` (or numbered plain-text fallback when unavailable).
+4. Maintain `register_d4_cause()` (`REVIEW | VERIFIED | CONFIRMED_BY_TEST | REJECTED_BY_DATA`) and `register_action_item()` (`PROPOSED` blocked from D6 via `project_d6_implemented_actions()`), validate `audit_case()`, and export `Case_Backup_Handoff.md`.
 
 ## Hard Constraints
-- **MUST** NEVER overwrite original uploaded files or mark a source `PROCESSED_100PCT` when `scan_coverage < 1.0`, `numeric_invariants_ok == False`, or `ghost_pages` / `ocr_required_pages` / `PENDING_VISION` remain unresolved.
-- **MUST** NEVER evaluate active uploaded case files solely through File Search or leave `user_inputs_ledger` entries in `PENDING` status before sign-off.
-- **MUST** NEVER accept human/operator error alone as D4 root cause or retraining alone as D5 permanent corrective action.
+- **MUST** NEVER overwrite original uploads, forward binary/image attachments to `spec-research-subagent`, or mark sources `PROCESSED_100PCT` when `scan_coverage < 1.0`.
+- **MUST** NEVER project `PROPOSED` actions into D6 implemented effectiveness or mark `CONFIRMED_BY_TEST` without resolvable `test_evidence_refs`.
+- **MUST** NEVER write internal backup JSON markers into customer `.xlsx` sheets — keep backups strictly in separate `<case_id>_Case_Backup_Handoff_v<seq>_<sha8>.md` files.
 - **MUST** preserve Human-in-the-Loop approval (`PENDING_HUMAN_REVIEW`) for formal sign-offs.

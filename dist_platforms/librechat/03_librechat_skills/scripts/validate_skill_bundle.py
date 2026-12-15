@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Modular LibreChat skill bundle validator (frontmatter, governance, syntax, templates, and ZIP integrity).
+"""Modular agentskills.io & LibreChat skill bundle validator (frontmatter, governance, syntax, templates, and ZIP integrity).
 
 Adapted from MIT-licensed Quality-Engineering-Skills validation concepts.
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -17,7 +17,7 @@ from typing import Any
 import openpyxl
 import yaml
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 EXPECTED_SKILLS: tuple[str, ...] = (
@@ -29,6 +29,7 @@ EXPECTED_SKILLS: tuple[str, ...] = (
     "8d-fmea-cp-ppf-advisor",
     "8d-report-auditor-and-scorer",
     "8d-vda63-process-auditor",
+    "8d-customer-wording-and-audit-shield",
     "8d-vda-aiag-excel-suite",
     "automotive-risk-assessment-v3",
 )
@@ -38,6 +39,7 @@ REQUIRED_FRONTMATTER_KEYS = (
     "version",
     "author",
     "license",
+    "description",
     "min_librechat_version",
     "recommended_librechat_version",
     "librechat_features_required",
@@ -56,7 +58,7 @@ def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
 
 
 def validate_skill_folder(skill_dir: Path) -> list[str]:
-    """Validate an individual modular skill folder against LibreChat & MIT governance rules."""
+    """Validate an individual modular skill folder against agentskills.io & MIT governance rules."""
     errors: list[str] = []
     skill_md = skill_dir / "SKILL.md"
     license_file = skill_dir / "LICENSE"
@@ -67,8 +69,8 @@ def validate_skill_folder(skill_dir: Path) -> list[str]:
         errors.append(f"{skill_dir.name}: missing MIT LICENSE file")
     else:
         lic_txt = license_file.read_text(encoding="utf-8")
-        if "MIT" not in lic_txt or "David Oertel" not in lic_txt:
-            errors.append(f"{skill_dir.name}: LICENSE missing MIT or David Oertel")
+        if "MIT" not in lic_txt or AUTHOR not in lic_txt:
+            errors.append(f"{skill_dir.name}: LICENSE missing MIT or {AUTHOR}")
 
     text = skill_md.read_text(encoding="utf-8")
     try:
@@ -80,10 +82,17 @@ def validate_skill_folder(skill_dir: Path) -> list[str]:
         if key not in meta:
             errors.append(f"{skill_dir.name}: frontmatter missing '{key}'")
 
-    if meta.get("author") != "David Oertel":
-        errors.append(f"{skill_dir.name}: author must be 'David Oertel'")
+    if meta.get("author") != AUTHOR:
+        errors.append(f"{skill_dir.name}: author must be '{AUTHOR}'")
     if meta.get("license") != "MIT":
         errors.append(f"{skill_dir.name}: license must be 'MIT'")
+    desc = str(meta.get("description", ""))
+    if len(desc) > 200:
+        errors.append(f"{skill_dir.name}: description length {len(desc)} > 200")
+    if "do not use for" not in desc.lower():
+        errors.append(f"{skill_dir.name}: description missing 'Do not use for...' exclusion trigger")
+    if len(body.splitlines()) > 500:
+        errors.append(f"{skill_dir.name}: SKILL.md body exceeds 500 lines")
     if "## Runtime & Tool Context" not in body:
         errors.append(f"{skill_dir.name}: body missing '## Runtime & Tool Context'")
     if "## Required Execution Checklist" not in body:
@@ -110,7 +119,7 @@ def validate_skill_folder(skill_dir: Path) -> list[str]:
 
 
 def validate_bundle(skills_root: Path) -> dict[str, Any]:
-    """Validate all 10 modular skills, standalone shared templates, and packaged ZIPs."""
+    """Validate all 11 modular skills, standalone shared templates, and packaged ZIPs."""
     errors: list[str] = []
     skills_dir = skills_root / "skills"
     checked_skills: list[str] = []
@@ -141,9 +150,11 @@ def validate_bundle(skills_root: Path) -> dict[str, Any]:
             if bad is not None:
                 errors.append(f"Corrupt ZIP CRC in {aio_zip.name}: {bad}")
 
+    scripts_count = len(list((skills_root / "scripts").glob("*.py")))
     return {
         "passed": len(errors) == 0,
         "skills_checked": len(checked_skills),
+        "scripts_checked": scripts_count,
         "errors": errors,
     }
 

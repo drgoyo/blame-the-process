@@ -1,6 +1,6 @@
 """Deterministic VDA 6.3:2023 (P6 / P7) process audit scorer with asterisk downgrade rules and Frame-Lock protection.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 VALID_VDA63_SCORES = {0, 4, 6, 8, 10}

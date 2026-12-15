@@ -1,19 +1,122 @@
 """Deterministic automotive quality & problem-solving statistics engine (Zero-LLM-Math).
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Any, Sequence
 
 import numpy as np
 from scipy import stats
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+
+def compute_verified_rate_or_ppm(
+    *,
+    defect_count: int | float | str | None,
+    denominator: int | float | str | None,
+    metric: str = "PPM",
+    unit: str = "pcs",
+    expected_unit: str | None = None,
+    component_ref: str = "[MISSING INPUT]",
+    expected_component_ref: str | None = None,
+    period: str = "[MISSING INPUT]",
+    population: str = "[MISSING INPUT]",
+    source_ev_id: str | None = None,
+    decimals: int = 2,
+) -> dict[str, Any]:
+    """Calculation Contract: validate context, 0 vs. MISSING (None) vs. N/A, denominator > 0, and output-stage rounding."""
+    m_up = metric.strip().upper()
+    if m_up not in {"PPM", "PERCENT", "RATIO"}:
+        raise ValueError(f"Unsupported metric {metric!r}; expected PPM, PERCENT, or RATIO")
+
+    if defect_count == "N/A" or denominator == "N/A":
+        return {
+            "status": "NOT_APPLICABLE",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "reason": "Metric marked as not applicable (N/A).",
+        }
+    if defect_count is None or denominator is None:
+        return {
+            "status": "MISSING_INPUT",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "missing_fields": [
+                k for k, v in (("defect_count", defect_count), ("denominator", denominator)) if v is None
+            ],
+            "reason": "Missing input quantity (None is never silently treated as 0).",
+        }
+
+    if expected_unit is not None and unit.strip().lower() != expected_unit.strip().lower():
+        return {
+            "status": "BINDING_MISMATCH",
+            "error_code": "UNIT_MISMATCH",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "reason": f"Unit mismatch: value carries '{unit}', expected '{expected_unit}'.",
+        }
+    if expected_component_ref is not None and component_ref.strip().lower() != expected_component_ref.strip().lower():
+        return {
+            "status": "BINDING_MISMATCH",
+            "error_code": "COMPONENT_MISMATCH",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "reason": f"Component binding mismatch: value belongs to '{component_ref}', expected '{expected_component_ref}'.",
+        }
+
+    num = float(defect_count)
+    den = float(denominator)
+    if den <= 0.0:
+        return {
+            "status": "INVALID_DENOMINATOR",
+            "error_code": "ZERO_OR_NEGATIVE_DENOMINATOR",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "reason": f"Invalid denominator ({denominator}): division by zero or negative inspection size.",
+        }
+    if num < 0.0 or num > den:
+        return {
+            "status": "PLAUSIBILITY_ERROR",
+            "error_code": "NUMERATOR_OUT_OF_BOUNDS",
+            "metric": m_up,
+            "value": None,
+            "raw_unrounded": None,
+            "reason": f"Implausible quantities: defect_count ({num}) outside [0, denominator={den}].",
+        }
+
+    raw_ratio = num / den
+    scale = 1_000_000.0 if m_up == "PPM" else (100.0 if m_up == "PERCENT" else 1.0)
+    raw_val = raw_ratio * scale
+    return {
+        "status": "OK",
+        "metric": m_up,
+        "value": round(raw_val, decimals),
+        "raw_unrounded": raw_val,
+        "unit": unit,
+        "component_ref": component_ref,
+        "denominator": den,
+        "defect_count": num,
+        "period": period,
+        "population": population,
+        "source_ev_id": source_ev_id,
+    }
 
 
 def pareto_analysis(counts: dict[str, float] | Sequence[tuple[str, float]]) -> dict[str, Any]:
@@ -54,8 +157,10 @@ def msa_type1_cg_cgk(
     reference_value: float,
     tolerance: float,
     study_width_k: float = 0.2,
+    u_ms: float | None = None,
+    u_mp: float | None = None,
 ) -> dict[str, Any]:
-    """Calculate MSA Type 1 / VDA 5 gage capability indices Cg and Cgk."""
+    """Calculate MSA Type 1 / ISO 22514-7 (VDA 5) gage capability indices Cg, Cgk, %Q_MS, and %Q_MP."""
     arr = np.asarray(readings, dtype=float)
     if arr.size < 2:
         raise ValueError("MSA Type 1 requires at least 2 repeated readings.")
@@ -70,10 +175,12 @@ def msa_type1_cg_cgk(
         cg = float("inf")
         cgk = float("inf")
         q_ms_pct = 0.0
+        q_mp_pct = 0.0
     else:
         cg = (study_width_k * float(tolerance)) / (6.0 * std_val)
         cgk = ((0.5 * study_width_k * float(tolerance)) - bias) / (3.0 * std_val)
-        q_ms_pct = (4.0 * std_val / float(tolerance)) * 100.0
+        q_ms_pct = ((2.0 * u_ms if u_ms is not None else 4.0 * std_val) / float(tolerance)) * 100.0
+        q_mp_pct = ((2.0 * u_mp if u_mp is not None else 4.0 * std_val) / float(tolerance)) * 100.0
 
     capable = bool(cg >= 1.33 and cgk >= 1.33)
     return {
@@ -84,8 +191,46 @@ def msa_type1_cg_cgk(
         "cg": round(cg, 4) if math.isfinite(cg) else cg,
         "cgk": round(cgk, 4) if math.isfinite(cgk) else cgk,
         "q_ms_pct": round(q_ms_pct, 2),
+        "q_mp_pct": round(q_mp_pct, 2),
         "capable": capable,
         "criterion": "Cg >= 1.33 and Cgk >= 1.33",
+    }
+
+
+def vda5_uncertainty_budget(
+    *,
+    tolerance: float,
+    u_cal: float = 0.0,
+    u_evr: float = 0.0,
+    u_bi: float = 0.0,
+    u_lin: float = 0.0,
+    u_av: float = 0.0,
+    u_gv: float = 0.0,
+    u_obj: float = 0.0,
+    u_t: float = 0.0,
+    k_coverage: float = 2.0,
+) -> dict[str, Any]:
+    """ISO 22514-7 / VDA Volume 5 expanded measurement uncertainty budget (%Q_MS <= 15%, %Q_MP <= 30%)."""
+    if tolerance <= 0:
+        raise ValueError("Tolerance must be positive.")
+    u_ms = math.sqrt(max(0.0, u_cal**2 + u_evr**2 + u_bi**2 + u_lin**2))
+    u_mp = math.sqrt(max(0.0, u_ms**2 + u_av**2 + u_gv**2 + u_obj**2 + u_t**2))
+    big_u_ms = k_coverage * u_ms
+    big_u_mp = k_coverage * u_mp
+    q_ms_pct = (2.0 * big_u_ms / tolerance) * 100.0
+    q_mp_pct = (2.0 * big_u_mp / tolerance) * 100.0
+    capable = bool(q_ms_pct <= 15.0 and q_mp_pct <= 30.0)
+    return {
+        "u_ms": round(u_ms, 6),
+        "u_mp": round(u_mp, 6),
+        "U_MS": round(big_u_ms, 6),
+        "U_MP": round(big_u_mp, 6),
+        "q_ms_pct": round(q_ms_pct, 2),
+        "q_mp_pct": round(q_mp_pct, 2),
+        "q_ms_limit_pct": 15.0,
+        "q_mp_limit_pct": 30.0,
+        "capable": capable,
+        "verdict": "CAPABLE" if capable else "NOT_CAPABLE",
     }
 
 
@@ -118,12 +263,7 @@ def msa_vda5_gage_rr(
         ss_op = n_part * n_rep * float(np.sum((op_means - grand_mean) ** 2))
         ms_op = ss_op / max(n_op - 1, 1)
         cell_means = np.mean(arr, axis=2)
-        part_op_means = (
-            cell_means
-            - op_means[:, None]
-            - part_means[None, :]
-            + grand_mean
-        )
+        part_op_means = cell_means - op_means[:, None] - part_means[None, :] + grand_mean
         ss_inter = n_rep * float(np.sum(part_op_means**2))
         ms_inter = ss_inter / max((n_op - 1) * (n_part - 1), 1)
         av_var = max((ms_op - ms_inter) / (n_part * n_rep), 0.0)
@@ -199,6 +339,174 @@ def cohens_kappa(rater_a: Sequence[Any], rater_b: Sequence[Any]) -> dict[str, An
         "kappa": round(kappa, 4),
         "status": status,
         "threshold": 0.75,
+    }
+
+
+def fleiss_kappa(ratings_matrix: Sequence[Sequence[Any]]) -> dict[str, Any]:
+    """Fleiss' Kappa for `N` items rated by `m >= 2` appraisers across discrete categories."""
+    if len(ratings_matrix) < 2:
+        raise ValueError("fleiss_kappa requires >= 2 rated items")
+    raw = [list(r) for r in ratings_matrix]
+    if any(len(r) != len(raw[0]) or len(r) < 2 for r in raw):
+        raise ValueError("All rows in ratings_matrix must have equal length >= 2")
+
+    n_items = len(raw)
+    m_raters = len(raw[0])
+    categories = sorted({val for row in raw for val in row}, key=str)
+    if len(categories) == 1:
+        return {
+            "n_items": n_items,
+            "n_raters": m_raters,
+            "kappa": 1.0,
+            "observed_agreement": 1.0,
+            "expected_agreement": 1.0,
+            "verdict": "PREFERRED_D3_SORTING",
+        }
+    cat_idx = {c: j for j, c in enumerate(categories)}
+    counts = np.zeros((n_items, len(categories)), dtype=float)
+    for i, row in enumerate(raw):
+        for val in row:
+            counts[i, cat_idx[val]] += 1.0
+
+    p_j = np.sum(counts, axis=0) / float(n_items * m_raters)
+    p_i = (np.sum(counts * counts, axis=1) - float(m_raters)) / float(m_raters * (m_raters - 1))
+    p_bar = float(np.mean(p_i))
+    p_e = float(np.sum(p_j * p_j))
+    kappa = 1.0 if abs(1.0 - p_e) < 1e-12 else (p_bar - p_e) / (1.0 - p_e)
+
+    if kappa >= 0.90:
+        verdict = "PREFERRED_D3_SORTING"
+    elif kappa >= 0.75:
+        verdict = "ACCEPTABLE"
+    elif kappa >= 0.70:
+        verdict = "MARGINAL"
+    else:
+        verdict = "NOT_ACCEPTABLE"
+
+    return {
+        "n_items": n_items,
+        "n_raters": m_raters,
+        "categories": categories,
+        "observed_agreement": round(p_bar, 4),
+        "expected_agreement": round(p_e, 4),
+        "kappa": round(float(kappa), 4),
+        "verdict": verdict,
+    }
+
+
+def attribute_agreement_analysis(
+    appraiser_trials: dict[str, Sequence[Sequence[Any]]],
+    reference_standard: Sequence[Any] | None = None,
+    *,
+    good_label: Any = "OK",
+    bad_label: Any = "NOK",
+) -> dict[str, Any]:
+    """4-Perspective Attribute Agreement Analysis + Asymmetric D3 Miss/False-Alarm Risk."""
+    if not appraiser_trials:
+        raise ValueError("appraiser_trials cannot be empty")
+    op_names = list(appraiser_trials.keys())
+    norm_trials: dict[str, list[list[Any]]] = {}
+    n_parts: int | None = len(reference_standard) if reference_standard is not None else None
+
+    for op, mat in appraiser_trials.items():
+        rows = [list(r) for r in mat]
+        if not rows:
+            raise ValueError(f"Empty trials for appraiser {op!r}")
+        if n_parts is not None and len(rows) == n_parts and len(rows[0]) != n_parts:
+            rows = [list(col) for col in zip(*rows)]
+        if n_parts is None:
+            n_parts = len(rows[0])
+        if any(len(t) != n_parts for t in rows):
+            raise ValueError(f"Inconsistent part count for appraiser {op!r}; expected {n_parts}")
+        norm_trials[op] = rows
+
+    assert n_parts is not None and n_parts >= 2
+
+    within_appraiser: dict[str, dict[str, Any]] = {}
+    for op, trials in norm_trials.items():
+        consistent = sum(1 for i in range(n_parts) if len({t[i] for t in trials}) == 1)
+        item_matrix = [[t[i] for t in trials] for i in range(n_parts)]
+        fk = fleiss_kappa(item_matrix)["kappa"] if len(trials) >= 2 else 1.0
+        within_appraiser[op] = {
+            "matched_parts": consistent,
+            "total_parts": n_parts,
+            "agreement_pct": round(100.0 * consistent / n_parts, 2),
+            "fleiss_kappa": fk,
+        }
+
+    all_columns_per_part = [
+        [t[i] for op in op_names for t in norm_trials[op]]
+        for i in range(n_parts)
+    ]
+    between_matched = sum(1 for row in all_columns_per_part if len(set(row)) == 1)
+    between_fk = fleiss_kappa(all_columns_per_part)
+
+    each_vs_std: dict[str, dict[str, Any]] | None = None
+    all_vs_std: dict[str, Any] | None = None
+    if reference_standard is not None:
+        std_list = list(reference_standard)
+        each_vs_std = {}
+        total_bad_evals = 0
+        total_false_accepts = 0
+        total_good_evals = 0
+        total_false_rejects = 0
+
+        for op, trials in norm_trials.items():
+            matched_std = sum(1 for i in range(n_parts) if all(t[i] == std_list[i] for t in trials))
+            flat_op = [t[i] for t in trials for i in range(n_parts)]
+            flat_std = [std_list[i] for _ in trials for i in range(n_parts)]
+            ck = cohens_kappa(flat_op, flat_std)["kappa"]
+
+            bad_evals = sum(1 for s in flat_std if s == bad_label)
+            false_acc = sum(1 for o, s in zip(flat_op, flat_std) if s == bad_label and o == good_label)
+            good_evals = sum(1 for s in flat_std if s == good_label)
+            false_rej = sum(1 for o, s in zip(flat_op, flat_std) if s == good_label and o == bad_label)
+
+            total_bad_evals += bad_evals
+            total_false_accepts += false_acc
+            total_good_evals += good_evals
+            total_false_rejects += false_rej
+
+            each_vs_std[op] = {
+                "matched_parts": matched_std,
+                "total_parts": n_parts,
+                "agreement_pct": round(100.0 * matched_std / n_parts, 2),
+                "kappa_vs_standard": ck,
+                "miss_rate_false_accept_pct": round(100.0 * false_acc / bad_evals, 2) if bad_evals > 0 else None,
+                "false_alarm_false_reject_pct": round(100.0 * false_rej / good_evals, 2) if good_evals > 0 else None,
+            }
+
+        all_matched_std = sum(1 for i in range(n_parts) if all(v == std_list[i] for v in all_columns_per_part[i]))
+        miss_pct = round(100.0 * total_false_accepts / total_bad_evals, 2) if total_bad_evals > 0 else None
+        fa_pct = round(100.0 * total_false_rejects / total_good_evals, 2) if total_good_evals > 0 else None
+        d3_sorting_safe = bool((miss_pct is not None and miss_pct == 0.0) and between_fk["kappa"] >= 0.75)
+        all_vs_std = {
+            "matched_parts": all_matched_std,
+            "total_parts": n_parts,
+            "agreement_pct": round(100.0 * all_matched_std / n_parts, 2),
+            "overall_miss_rate_false_accept_pct": miss_pct,
+            "overall_false_alarm_false_reject_pct": fa_pct,
+            "d3_100pct_sorting_approved": d3_sorting_safe,
+            "d3_risk_note": (
+                "CRITICAL (Customer Escape Risk): Miss Rate > 0% — known defective parts were passed as OK!"
+                if (miss_pct is not None and miss_pct > 0.0)
+                else "0% Miss Rate verified on reference challenge parts."
+            ),
+        }
+
+    return {
+        "n_parts": n_parts,
+        "appraisers": op_names,
+        "within_appraisers": within_appraiser,
+        "between_appraisers": {
+            "matched_parts": between_matched,
+            "total_parts": n_parts,
+            "agreement_pct": round(100.0 * between_matched / n_parts, 2),
+            "fleiss_kappa": between_fk["kappa"],
+            "verdict": between_fk["verdict"],
+        },
+        "each_appraiser_vs_standard": each_vs_std,
+        "all_appraisers_vs_standard": all_vs_std,
     }
 
 
@@ -344,3 +652,35 @@ def c0_sample_size_hypergeometric(
         if p_zero <= target_alpha + 1e-12:
             return n
     return lot_size
+
+
+# Optional Minitab SPC/Sixpack/ANOVA Engine Re-Exports (guarded cleanly for standalone use in 8d-case-core)
+try:
+    from spc_minitab_engine import (  # noqa: F401
+        MINITAB_SPC_CONSTANTS,
+        c4_exact,
+        compute_capability_minitab,
+        d2_constant,
+        d3_constant,
+        estimate_sigma_minitab,
+        fit_box_cox_minitab,
+        fit_johnson_minitab,
+        get_minitab_constants,
+        identify_distribution_minitab,
+        run_special_cause_tests,
+    )
+    from capability_sixpack_plot import (  # noqa: F401
+        register_chart_in_case_log,
+        render_capability_sixpack_png,
+        render_distribution_id_grid_png,
+    )
+    from msa_anova import (  # noqa: F401
+        msa_gage_rr_anova,
+        render_gage_rr_sixpack_png,
+    )
+    from spc_msa_interpreter import (  # noqa: F401
+        interpret_capability_sixpack,
+        interpret_gage_rr_anova,
+    )
+except ImportError:
+    pass

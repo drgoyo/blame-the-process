@@ -1,11 +1,10 @@
 ---
 name: 8d-rca-ishikawa-5why
-version: 1.2.0
-author: David Oertel
+version: 1.5.0
+author: drgoyo
 license: MIT
-description: D4 root cause validator for 6M Ishikawa governance, Kepner-Tregoe IS/IS-NOT
-  distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic checks, and Slate Mermaid
-  RCA/FTA diagrams.
+description: D4 6M Ishikawa, KT IS/IS-NOT, RCO/RCE 5-Why reverse logic, FB Y/N/? check,
+  15m Gemba tests & native Fishbone PNG fallback. Do not use for SPC or Excel exports.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -15,8 +14,8 @@ librechat_features_required:
 tools_in_context:
   required:
   - tool: execute_code
-    purpose: Run rca_validator.py and mermaid_8d.py for deterministic RCA and diagram
-      checks.
+    purpose: Run rca_validator.py and mermaid_8d.py for deterministic RCA, FB Y/N/?
+      mapping, 15-min co-creation, and native Fishbone PNGs.
   optional:
   - tool: artifacts
     purpose: Render validated Ishikawa 6M + 5-Why Hybrid or FTA Mermaid diagrams.
@@ -31,30 +30,30 @@ standards_mapped:
 # Skill: 8d-rca-ishikawa-5why
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Author:** `drgoyo` | **License:** `MIT` | **Version:** `1.5.0`
 - **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** IATF 16949:2016 (10.2.3), AIAG CQI-20, VDA Volume 8D
 
 | Tool / Companion | Requirement | Role in Skill |
 | :--- | :--- | :--- |
-| `execute_code` | Required | Run rca_validator.py and mermaid_8d.py for deterministic RCA and diagram checks. |
+| `execute_code` | Required | Run rca_validator.py and mermaid_8d.py for deterministic RCA, FB Y/N/? mapping, 15-min co-creation, and native Fishbone PNGs. |
 | `artifacts` | Optional | Render validated Ishikawa 6M + 5-Why Hybrid or FTA Mermaid diagrams. |
 | `rethink-context` | Optional | Optional companion skill ONLY on D4 dead-ends or Frame-Lock suspicion. |
 
 ## When to Use
-Trigger during D2 IS/IS-NOT structuring and D4 root cause modeling to verify 6M coverage, reverse-logic causation, and Mermaid output.
+Trigger during D2 IS/IS-NOT structuring and D4 root cause modeling to co-create 15-min shopfloor exclusion tests, validate 6M + RCO/RCE/Systemic 5-Why chains, map Fishbone Y/N/? checks, and render Mermaid or `< 800 KiB` native PNG diagrams.
 
 ## Required Execution Checklist
-- [ ] Confirm KT IS/IS-NOT captures Distinctions and Changes across What, Where, When, and Extent.
-- [ ] Verify 6M coverage levels (`HIGH`/`MEDIUM`/`LOW`/`NONE`) and surface Gap Alert when >= 2 branches are LOW/NONE.
-- [ ] Maintain strictly separate chains for Occurrence (RCO) and Non-Detection/Escape (RCE).
-- [ ] Execute `run_5why_reverse_test()` and clamp Mermaid node labels <= 44 characters.
+- [ ] Co-create 2-3 contrasting physical/systemic hypotheses paired with concrete 15-minute shopfloor exclusion tests (`build_d4_cocreation_hypotheses()`), preserving ruled-out paths as `REJECTED_BY_DATA`.
+- [ ] Verify 6M coverage (`>= 2` LOW/NONE -> Gap Alert), KT IS/IS-NOT distinctions, strictly separate Occurrence (RCO) & Non-Detection/Escape (RCE) chains, and Escape-Point Control Plan / test-step binding (`validate_escape_point_cp_binding()`).
+- [ ] Map Fishbone check strictly via `map_cause_to_fb_check()`: `Y` ONLY on `CONFIRMED_BY_TEST` with valid `test_evidence_refs`, `N` on `REJECTED_BY_DATA`, `?` otherwise (`build_verbal_test_partner_bridge()` when a QE reports a verbal trial without a PDF yet).
+- [ ] Render `render_ishikawa_5why_hybrid()` (`<= 44`-char labels) and auto-generate `< 800 KiB` `_v01_<sha8>.png` via `render_fishbone_with_local_fallback()` for Sheet-2 Excel embedding.
 
 ## Workflow
-1. Build 6M dictionary across `Man`, `Machine`, `Method`, `Material`, `Measurement`, `Milieu`.
-2. Run `validate_rca_package(ishikawa_6m, rco_chain, rce_chain, kt_rows)` to verify separation and reverse logic.
-3. Render `render_ishikawa_5why_hybrid()` or `render_fta()` in clean Slate styling for Artifact display.
+1. Solicit the QE's Gemba observation and generate 2-3 contrasting D4 hypotheses + 15-min shopfloor exclusion tests via `build_d4_cocreation_hypotheses()`.
+2. Run `validate_rca_package(ishikawa_6m, rco_chain, rce_chain, kt_rows)` and `validate_escape_point_cp_binding(escape_text)`.
+3. Map branch statuses with `map_cause_to_fb_check()` (using `build_verbal_test_partner_bridge()` for verbal trials) and render Mermaid + local `< 800 KiB` Matplotlib Fishbone PNG via `render_fishbone_with_local_fallback()`.
 
 ## Hard Constraints
-- **MUST** NEVER merge RCO and RCE into one generic 5-Why chain.
+- **MUST** NEVER merge RCO and RCE into one generic 5-Why chain or output `FB = 'Y'` without empirical `CONFIRMED_BY_TEST` + `test_evidence_refs`.
 - **MUST** NEVER stop a 5-Why chain below depth 3 or treat operator error as a root cause without systemic cause.

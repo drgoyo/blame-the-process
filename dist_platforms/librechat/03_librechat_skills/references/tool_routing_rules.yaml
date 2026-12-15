@@ -1,20 +1,20 @@
-schema_version: "4.1"
-author: "David Oertel"
+schema_version: "4.5"
+author: "drgoyo"
 license: "MIT"
 min_librechat_version: "v0.8.8"
 recommended_librechat_version: "v0.8.9"
 zero_llm_math: true
 
 language_policy:
-  chat_language: "Always mirror the user's current language (EN default; DE, RO, ES, FR supported on user turn)."
+  chat_language: "Always mirror the user's current chat language (English default; multilingual chat supported on user turn)."
   excel_export_languages: ["en"]
-  export_rule: "Standard VDA/AIAG Excel templates are exported strictly in clean Engineering English ('en')."
+  export_rule: "Official VDA/AIAG Excel deliverables are exported strictly in clean Engineering English ('en') with pure 2-sheet customer formatting."
 
 tools:
   calculator:
     level: L1
     use_for:
-      - ppm_calculation
+      - ppm_calculation_when_denominator_positive
       - scrap_percentage
       - d3_containment_quick_balance
       - sla_day_delta
@@ -46,13 +46,15 @@ tools:
       - verify_fidelity_numeric_invariance_and_coverage
       - slice_reader_atomic_unit_consumption
       - user_inputs_ledger_100pct_consumer_gate
-      - initial_escalation_evaluation
-      - case_briefing_generation
+      - initial_four_level_escalation_evaluation
+      - case_briefing_and_case_backup_handoff_generation
+      - case_rehydration_from_backup_or_customer_xlsx
       - multimodal_vision_evidence_ingestion
-      - rca_ishikawa_5why_validation
+      - rca_ishikawa_5why_fb_check_and_native_fishbone_png
+      - minitab_spc_sixpack_and_crossed_gage_rr_anova
       - vda_8d_report_audit_scoring
-      - automotive_statistics_stats_8d
-      - vda_aiag_2sheet_excel_export
+      - customer_sqe_wording_and_audit_shield
+      - vda_aiag_pure_2sheet_excel_export
       - risk_assessment_v3_1_export
       - fmea_ap_and_cp_2024_redline
       - vda63_process_audit_scoring
@@ -62,15 +64,17 @@ tools:
 
   file_search:
     level: L1_L4
-    kb_file_count: 20
+    kb_file_count: 24
+    flat_single_folder: true
     chunk_size: 1500
     navigation_index: "00_kb_navigation_index.json"
     use_tag_queries: true
     recommended_query_tags:
-      - "two-clocks-rule pre-8d-triage"
-      - "100pct-toc-and-user-ledger master-compendium"
-      - "oem-csr deadlines sqe-triggers"
-      - "pscr product-safety risk-assessment"
+      - "context-understanding-gate master-compendium"
+      - "escalation-level-0-to-4 customer-perception"
+      - "capability-sixpack spc-2026 gage-rr-anova"
+      - "customer-sqe-wording rejection-triggers soft-nudge"
+      - "causal-evidence-status case-backup-handoff"
       - "cqi-18 poka-yoke red-rabbit"
       - "partner-ux anti-sycophancy"
     forbidden_for:
@@ -82,9 +86,9 @@ tools:
     tisax_anonymization_required: true
     use_for:
       - iatf_16949_sanctioned_interpretations
-      - iso_9001_2026_11_updates
-      - oem_csr_updates
-      - kba_nhtsa_public_recalls
+      - iso_9001_2026_updates
+      - public_customer_csr_updates
+      - public_regulatory_recalls
       - public_material_standards
     forbidden_for:
       - customer_names
@@ -96,18 +100,21 @@ tools:
   ask_user_question:
     level: L1_L4
     max_options: 3
+    free_text_and_undecided_allowed: true
     use_for:
+      - three_step_context_understanding_gate
       - pre8d_container_confirmation
       - d3_containment_exit_criterion
+      - d4_15min_shopfloor_hypothesis_test_choice
       - d5_poka_yoke_option_selection
       - output_format_excel_vs_pptx_vs_docx
     forbidden_for:
-      - interrogation_mode_or_clippy_spam
+      - interrogation_mode_or_blocking_urgent_24h_d3
 
   artifacts:
     level: L1_L4
-    allow_share_artifacts: true
-    tisax_share_notice: "Before sharing any artifact link, verify TISAX confidentiality and OEM approval."
+    allow_share_artifacts: false
+    tisax_share_notice: "Keep external artifact link sharing disabled by default until TISAX confidentiality and customer clearance are verified."
     use_for:
       - live_mermaid_ishikawa_fta_schematics
       - case_briefing_preview
@@ -125,11 +132,11 @@ optional_companion_skills:
       - urgent_24h_d3_containment_pressure
   pptx-brand-skill:
     activate_when:
-      - management_or_executive_escalation_deck_l2_l3
+      - management_or_executive_escalation_deck_level3_level4
       - two_page_8d_management_summary_deck
-      - oem_status_review_meeting
+      - customer_status_review_meeting
       - d8_lessons_learned_presentation
-    data_source: "/mnt/data/case_kb_master.json + charts + vision_crops (100% traceability)"
+    data_source: "/mnt/data/cases/<case_id>/case_kb_master.json + charts + vision_crops (100% traceability)"
   docx-brand-skill:
     activate_when:
       - formal_lab_or_damaged_part_analysis_report
@@ -137,14 +144,16 @@ optional_companion_skills:
       - customer_statement_or_escalation_memo
       - sorting_or_rework_work_instruction
       - vda63_or_8d_audit_report
-    data_source: "/mnt/data/case_kb_master.json (strict [MISSING_DATA] fidelity)"
+    data_source: "/mnt/data/cases/<case_id>/case_kb_master.json (strict [MISSING INPUT] fidelity)"
 
 optional_subagents:
-  internal_spec_rag:
-    display_name: "Internal Spec RAG"
+  spec_research_subagent:
+    subagent_id: "spec-research-subagent"
+    display_name: "Technical Specification Research Subagent"
     mandatory: false
     share_files: false
-    use_for: ["D2 Spec-vs-Actual", "D4 Specification Check", "D5 Feasibility", "Risk Assessment Internal Requirements"]
+    attachments_forwarded: false
+    use_for: ["D2 Spec-vs-Actual", "D4 Tolerance Verification", "D5 Feasibility", "Risk Assessment Internal Requirements"]
 
 escalation_levels:
   L1:
@@ -155,7 +164,7 @@ escalation_levels:
     primary_methods: ["KT IS/IS-NOT", "Pareto / Defect Location Map", "6M Ishikawa", "CQI-18 Poka-Yoke"]
   L3:
     containers: ["Full-8D", "DMAIC"]
-    primary_methods: ["VDA 5 MSA", "Cohen's Kappa", "AIAG-VDA SPC 2026", "Welch-t/MWU/Fisher/FDR", "Shainin Red X"]
+    primary_methods: ["Crossed ANOVA Gage R&R", "VDA 5 MSA", "AIAG-VDA SPC 2026 Sixpack (.G/.Z & Cwk)", "Welch-t/MWU/Fisher/FDR"]
   L4:
     containers: ["Full-8D (1:n Split)", "PSCR"]
-    primary_methods: ["Risk Assessment v3.1 (PSCR Gate)", "VDA Field Failure Analysis (NTF)", "FTA", "Weibull", "c=0 Sampling", "DoE / Causal ML"]
+    primary_methods: ["Risk Assessment v3.1 (PSCR Gate)", "VDA Field Failure Analysis (NTF)", "FTA", "Weibull", "c=0 Sampling"]

@@ -1,0 +1,112 @@
+schema_version: "1.5"
+author: "drgoyo"
+license: "MIT"
+
+customer_rejection_triggers:
+  - id: "SQE-WORD-01"
+    category: "D4_HUMAN_ERROR_BLAME"
+    disciplines: ["D4", "ALL"]
+    requires_absence_of_technical_control: true
+    reframing_key: "REFRAME_MISSING_POKA_YOKE_OR_INTERLOCK"
+    sqe_rationale_en: "Customer SQEs reject human/operator blame as a root cause under IATF 16949 Clause 10.2.3; describe the physical mechanism and missing fixture/interlock safeguard."
+    patterns:
+      - "\\boperator\\s+error\\b"
+      - "\\bhuman\\s+error\\b"
+      - "\\bworker\\s+(?:forgot|mistake|error)\\b"
+      - "\\b(?:carelessness|inattention|operator\\s+oversight)\\b"
+  - id: "SQE-WORD-02"
+    category: "D4_ISOLATED_OR_SPORADIC_MINIMIZATION"
+    disciplines: ["D4"]
+    reframing_key: "REFRAME_IS_IS_NOT_BOUNDARY"
+    sqe_rationale_en: "Labeling a D4 root cause 'isolated incident' or 'sporadic' signals an incomplete IS/IS-NOT boundary analysis."
+    patterns:
+      - "\\bisolated\\s+incident\\b"
+      - "\\bsporadic(?:ally)?\\b"
+      - "\\brandom\\s+one[- ]off\\b"
+  - id: "SQE-WORD-03"
+    category: "D3_FUTURE_TENSE_CONTAINMENT"
+    disciplines: ["D3"]
+    reframing_key: "REFRAME_D3_PAST_TENSE_CONTAINMENT"
+    sqe_rationale_en: "D3 containment submitted to a customer portal must document completed protection in past tense with a verified Clean Point."
+    patterns:
+      - "\\bwill\\s+be\\s+(?:sorted|inspected|quarantined|checked)\\b"
+      - "\\bplanned\\s+to\\s+sort\\b"
+      - "\\bto\\s+be\\s+sorted\\b"
+  - id: "SQE-WORD-04"
+    category: "D5_STANDALONE_RETRAINING"
+    disciplines: ["D5"]
+    requires_absence_of_technical_control: true
+    reframing_key: "REFRAME_TECHNICAL_ERROR_PROOFING_D5"
+    sqe_rationale_en: "Standalone retraining or operator awareness without CQI-18 technical error-proofing is rejected by automotive SQEs."
+    patterns:
+      - "\\b(?:operator\\s+)?re[-]?train(?:ed|ing)\\b"
+      - "\\bawareness\\s+(?:briefing|training)\\b"
+      - "\\bre[-]?instructed\\s+operators\\b"
+  - id: "SQE-WORD-05"
+    category: "UNSUBSTANTIATED_NTF"
+    disciplines: ["D2", "D4", "D8", "ALL"]
+    requires_absence_of_test_proof: true
+    reframing_key: "REFRAME_CONDITIONAL_NTF_TEST"
+    sqe_rationale_en: "Claiming NTF ('No Trouble Found') without citing MSA capability and boundary-condition reproduction data triggers immediate customer pushback."
+    patterns:
+      - "\\b(?:no\\s+trouble\\s+found|\\bntf\\b)\\b"
+  - id: "SQE-WORD-06"
+    category: "LEGAL_LIABILITY_ADMISSION"
+    disciplines: ["ALL"]
+    reframing_key: "REFRAME_FACTUAL_ENGINEERING_NEUTRALITY"
+    sqe_rationale_en: "Technical 8D reports must state objective physical and QMS facts without sweeping legal negligence or liability admissions."
+    patterns:
+      - "\\bgross(?:ly)?\\s+negligen(?:t|ce)\\b"
+      - "\\baccept\\s+full\\s+(?:legal\\s+)?liability\\b"
+      - "\\bentirely\\s+our\\s+fault\\b"
+
+anti_ai_cloaking_rules:
+  forbidden_phrases:
+    - phrase: "In this report"
+      pattern: "\\bin\\s+this\\s+report,?\\s*"
+      replacement_hint: "Open directly with the component, characteristic, or containment fact."
+    - phrase: "In conclusion"
+      pattern: "\\bin\\s+conclusion,?\\s*"
+      replacement_hint: "Remove conversational summary transitions."
+    - phrase: "To summarize"
+      pattern: "\\bto\\s+summarize,?\\s*"
+      replacement_hint: "State the verified metric or action directly."
+    - phrase: "comprehensive"
+      pattern: "\\bcomprehensive(?:ly)?\\b"
+      replacement_hint: "Replace promotional adjectives with exact scope or sample count."
+    - phrase: "seamless"
+      pattern: "\\bseamless(?:ly)?\\b"
+      replacement_hint: "Use precise engineering verbs and verified identifiers."
+    - phrase: "meticulously"
+      pattern: "\\bmeticulously\\b"
+      replacement_hint: "Cite the inspection standard, gauge ID, or sample size instead."
+    - phrase: "holistic"
+      pattern: "\\bholistic(?:ally)?\\b"
+      replacement_hint: "Specify the exact 6M branches or QMS documents updated."
+
+systemic_reframing_patterns:
+  REFRAME_MISSING_POKA_YOKE_OR_INTERLOCK:
+    requires_evidence_or_hypothesis_tag: true
+    reframed_en_hypothesis: "Absence of positive geometric Poka-Yoke / PLC cycle interlock at {station_or_ref} permitted non-standard part state under production cycle conditions [HYPOTHESIS — verify at Gemba]."
+  REFRAME_IS_IS_NOT_BOUNDARY:
+    requires_evidence_or_hypothesis_tag: true
+    reframed_en_hypothesis: "Deviation bounded via IS/IS-NOT to defined lot/window at {station_or_ref}; physical reproduction trial scheduled [HYPOTHESIS]."
+  REFRAME_D3_PAST_TENSE_CONTAINMENT:
+    requires_evidence_or_hypothesis_tag: false
+    reframed_en_hypothesis: "100% containment sorting executed across WIP, warehouse, transit, and customer stock at {station_or_ref}; Clean Point lot and physical OK part marking verified."
+  REFRAME_TECHNICAL_ERROR_PROOFING_D5:
+    requires_evidence_or_hypothesis_tag: true
+    reframed_en_hypothesis: "Implement CQI-18 technical error-proofing / automated sensor interlock with serialized Red-Rabbit challenge verification at {station_or_ref}; work-instruction update serves strictly as supplemental support [PROPOSAL]."
+  REFRAME_CONDITIONAL_NTF_TEST:
+    requires_evidence_or_hypothesis_tag: true
+    reframed_en_hypothesis: "Returned sample met print specification under ambient EOL check at {station_or_ref}; MSA verification and boundary-condition stress reproduction scheduled before final NTF disposition."
+  REFRAME_FACTUAL_ENGINEERING_NEUTRALITY:
+    requires_evidence_or_hypothesis_tag: false
+    reframed_en_hypothesis: "Objective dimensional and process audit at {station_or_ref} identified a specification deviation; containment and systemic corrective actions are detailed below."
+
+clock1_templates:
+  interim_8d_en:
+    d2_header: "D2 (Verified Problem Statement):"
+    d3_template: "D3 (Implemented Containment): Stock protection executed on {implemented_on} across plant, warehouse, transit, and customer inventory (Total suspect N0: {n0}, Accounted: {accounted_qty}). Verified Clean Point: {clean_point}. Physical OK part marking: {clean_point_marking}."
+    d4_template: "D4 (Provisional Root-Cause Status — Clock-2 Verification Open): Leading working hypothesis: {leading_hypothesis}.{dead_ends_sentence} Scheduled physical/lab verification completion: {clock2_due}."
+    dead_end_item_en: " Initial hypothesis '{cause}' was empirically ruled out via {evidence_ref}."

@@ -1,12 +1,16 @@
 [project]
 name = "blame-the-process"
-version = "1.2.0"
+version = "1.5.0"
 description = "Automotive 8D & Risk Assistant — Human-centered VDA/AIAG/IATF 16949 problem-solving toolkit & agentskills.io skills for LibreChat, Gemini, OpenAI, Claude, and Open WebUI"
 readme = "README.md"
-authors = [{ name = "David Oertel" }]
+authors = [{ name = "drgoyo" }]
 license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+    "pandas>=2.2.0",
+    "matplotlib>=3.9.0",
     "pypdf>=5.0.0",
     "pymupdf>=1.25.0",
     "python-docx>=1.1.2",
@@ -14,10 +18,9 @@ dependencies = [
     "openpyxl>=3.1.5",
     "pillow>=11.0.0",
     "pyyaml>=6.0.2",
-    "scipy>=1.14.0",
     "pytest>=8.3.0",
     "tiktoken>=0.8.0",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["dist_librechat/04_evals_and_setup/tests"]
+testpaths = ["tests", "dist_librechat/04_evals_and_setup/tests"]

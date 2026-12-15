@@ -1,115 +1,143 @@
-schema_version: "1.0"
-author: "David Oertel"
+schema_version: "3.0"
+author: "drgoyo"
 license: "MIT"
-standard_basis:
-  - "AIAG-VDA FMEA (S=10 Safety, S=9 Regulatory/Homologation/Special Characteristic, S=8 Functional Loss)"
-  - "VDA PSCR / ISO 31000 (Product Safety, Recalls & Field Campaigns)"
-  - "OEM Severity Frameworks (Toyota Delta-QPR S/R/E, European OEM Supplier Priority Escalation, MB Q-H:ELP, Tier-1 8D Plus)"
-  - "VDA Repeat Defect Criteria (4 criteria)"
+standard_id: "GENERIC-4LEVEL-ESCALATION-2026"
 
-severity_scale:
-  SEV-1:
-    label: "Low / Cosmetic / Minor"
-    fmea_s_range: "1-4"
-    criteria: "Cosmetic or minor deviation without functional, regulatory, or safety impact."
-  SEV-2:
-    label: "Moderate / Degradation"
-    fmea_s_range: "5-7"
-    criteria: "Performance degradation, NVH/noise, assembly difficulty, or non-critical customer dissatisfaction."
-  SEV-3:
-    label: "High / Functional Loss / OEM Escalation Program"
-    fmea_s_range: "8"
-    criteria: "Loss of primary function, vehicle immobilization / breakdown, repeat defect (VDA 4 criteria), European OEM Priority Escalation, MB Q-H:ELP, or Toyota Delta-QPR E."
-  SEV-4:
-    label: "Critical / Safety or Regulatory"
-    fmea_s_range: "9-10"
-    criteria: "Safety risk (S=10, Toyota S), Regulatory/Homologation non-compliance (S=9, Toyota R), or People Risk HIGH/VERY_HIGH."
+customer_perception_scale:
+  1: "Minor customer inquiry or standard technical statement requested"
+  2: "Noticeable customer dissatisfaction, formal 8D required, sorting internally/at customer, or Level-1 repeat defect at same customer"
+  3: "Severe customer dissatisfaction, formal escalation threat, or supplier management attendance demanded"
+  4: "Formal customer escalation program opened"
 
-scope_scale:
-  SCOPE-1:
-    label: "Contained Internal / Single Lot"
-    criteria: "Isolated single lot or internal containment; clean point verified; unallocated == 0; no transit/field exposure."
-  SCOPE-2:
-    label: "Plant & Single OEM Warehouse"
-    criteria: "Multiple lots or single OEM warehouse/consignment; clean point active; low sorting scrap (< 5%)."
-  SCOPE-3:
-    label: "Transit / Line-Stop Risk / Unallocated Balance"
-    criteria: "Active transit/OEM line-stop risk, unallocated quantity > 0, missing clean point, or sorting scrap >= 5%."
-  SCOPE-4:
-    label: "Field / Dealer / Spare Parts or Multi-OEM Spillover"
-    criteria: "Confirmed or suspected field/dealer/aftermarket exposure OR multi-OEM spillover (> 1 OEM per VDA PSCR)."
+effect_of_failure_scale:
+  1: "Sporadic functional, noise, corrosion, or reliability deviation without field risk"
+  2: "Customer assembly process disturbance, batch-related deviation without field risk, or stock replacement at customer"
+  3: "Imminent customer line-stop or potential field exchange"
+  4: "Critical quality/safety incident, accident hazard, or contract-loss risk"
 
-matrix_default:
-  SEV-1: {SCOPE-1: L0_GREEN, SCOPE-2: L0_GREEN, SCOPE-3: L1_YELLOW, SCOPE-4: L2_ORANGE}
-  SEV-2: {SCOPE-1: L0_GREEN, SCOPE-2: L1_YELLOW, SCOPE-3: L2_ORANGE, SCOPE-4: L2_ORANGE}
-  SEV-3: {SCOPE-1: L1_YELLOW, SCOPE-2: L2_ORANGE, SCOPE-3: L2_ORANGE, SCOPE-4: L3_RED}
-  SEV-4: {SCOPE-1: L2_ORANGE, SCOPE-2: L3_RED, SCOPE-3: L3_RED, SCOPE-4: L3_RED}
+occurrence_a_scale:
+  1: "Defect can no longer occur (prevented by technical Poka-Yoke or design solution)"
+  2: "Defect can still occur sporadically (e.g., process variation)"
+  3: "Defect can recur at any time (no technical safeguard or high manual dependency)"
 
-hard_overrides:
-  - rule_id: "OVR-01_SAFETY_OR_REGULATORY_FIELD_OR_MULTI_OEM"
-    condition: "safety_regulatory_risk == true and (field_exposure == true or multi_oem_impact == true)"
-    min_tier: "L3_RED"
-    reason: "Safety or regulatory risk combined with field exposure or multi-OEM spillover (VDA PSCR escalation)."
-  - rule_id: "OVR-02_SAFETY_OR_REGULATORY_ANY"
-    condition: "safety_regulatory_risk == true"
-    min_tier: "L2_ORANGE"
-    reason: "Safety or regulatory relevance (FMEA S=9/10) requires minimum L2_ORANGE plus PSCR safety review."
-  - rule_id: "OVR-03_LINE_STOP_OR_HIGH_TRANSIT_SCRAP"
-    condition: "line_stop_risk == true or (transit_exposure == true and (unallocated_qty > 0 or sorting_scrap_pct >= 5.0))"
-    min_tier: "L2_ORANGE"
-    reason: "Customer line-stop risk or unallocated transit stock / elevated sorting scrap rate (>= 5%)."
-  - rule_id: "OVR-04_REPEAT_DEFECT_OR_OEM_ESCALATION"
-    condition: "repeat_defect == true or oem_escalation_program == true"
-    min_tier: "L2_ORANGE"
-    reason: "Repeat defect (VDA criteria) or active OEM escalation program (OEM Priority Escalation / Q-H:ELP / Delta-QPR)."
+detection_b_scale:
+  1: "Defect will definitely be detected internally (automated technical check or Poka-Yoke)"
+  2: "Moderate outgoing escape risk remains"
+  3: "No reliable internal detection or high manual inspection dependency"
 
-precautionary_rules:
-  critical_fields:
-    - "safety_regulatory_risk"
-    - "field_exposure"
-    - "multi_oem_impact"
-    - "clean_point"
-  min_tier_if_any_missing: "L1_YELLOW"
-  min_tier_if_safety_unknown: "L2_ORANGE"
+# Matrix A & B: rows = B (Internal Detection 1..3), columns = A (Internal Occurrence 1..3)
+matrix_ab:
+  1:
+    1: 1
+    2: 1
+    3: 1
+  2:
+    1: 1
+    2: 2
+    3: 2
+  3:
+    1: 1
+    2: 2
+    3: 3
 
-tiers:
-  L0_GREEN:
-    required_sla: "Standard SLA (Regular 8D / 24h D3)"
-    notify_roles:
-      plant_ops: ["8D Team Lead", "Local Quality Engineer"]
-      corporate_quality_pscr: []
-      customer_alert: "Standard OEM portal response"
-    recommended_next: ["8d-case-core"]
-  L1_YELLOW:
-    required_sla: "< 24 h"
-    notify_roles:
-      plant_ops: ["8D Team Lead", "Plant Quality Lead", "Production Manager"]
-      corporate_quality_pscr: ["Divisional Quality Lead (Info)"]
-      customer_alert: "Initial status update within 24 h (Clock 1)"
-    recommended_next: ["8d-case-core", "Internal Spec RAG (optional)", "8d-vda-aiag-excel-suite (qa)"]
-  L2_ORANGE:
-    required_sla: "< 4 h"
-    notify_roles:
-      plant_ops: ["Plant Manager", "Plant Quality Lead", "Plant PSCR Officer", "Logistics / Supply Chain"]
-      corporate_quality_pscr: ["VP Quality / Corporate QM", "Corporate PSCR Group"]
-      customer_alert: "Active customer alert and 100% containment status < 4 h"
-    recommended_next:
-      - "automotive-risk-assessment-v3"
-      - "8d-vda-aiag-excel-suite (qa)"
-      - "Internal Spec RAG (optional)"
-      - "8d-fmea-cp-ppf-advisor"
-      - "8d-vda63-process-auditor"
-      - "pptx-brand-skill (optional executive escalation deck)"
-  L3_RED:
-    required_sla: "< 2 h"
-    notify_roles:
-      plant_ops: ["Plant Manager", "Plant Quality Lead", "Plant PSCR Officer", "Site Legal / Compliance"]
-      corporate_quality_pscr: ["Corporate PSCR Group", "Recall Management Team (RMT)", "Executive Management / VP Quality"]
-      customer_alert: "Immediate OEM / customer safety escalation (< 2 h) pending PSCR/RMT sign-off"
-    recommended_next:
-      - "automotive-risk-assessment-v3 (Mandatory PSCR Gate)"
-      - "8d-vda-aiag-excel-suite (qa)"
-      - "Internal Spec RAG (optional)"
-      - "8d-fmea-cp-ppf-advisor"
-      - "8d-vda63-process-auditor (fresh-chat audit recommended)"
-      - "pptx-brand-skill (optional executive escalation deck)"
+# End-Rating Matrix: rows = A & B (1..3), columns = Customer Severity (1..4) -> Escalation Level 0..4
+matrix_end_rating:
+  1:
+    1: 0
+    2: 1
+    3: 2
+    4: 3
+  2:
+    1: 1
+    2: 2
+    3: 3
+    4: 4
+  3:
+    1: 2
+    2: 2
+    3: 3
+    4: 4
+
+information_matrix:
+  0:
+    target_functions: "Manufacturing Plant Quality"
+    target_functions_cumulative: "Manufacturing Plant Quality"
+    to_roles:
+      - "Plant Process / Customer Quality Engineer"
+    cc_optional_roles: []
+    communication_channel: "Internal plant quality tracking log"
+    information_requirements: "Local containment & action tracking"
+    required_sla: "Standard internal SLA"
+    attachments_allowed: true
+  1:
+    target_functions: "8D Cross-Functional Team"
+    target_functions_cumulative: "Manufacturing Plant Quality + 8D Cross-Functional Team"
+    to_roles:
+      - "8D Cross-Functional Team"
+      - "Plant Process / Customer Quality Engineer"
+    cc_optional_roles: []
+    communication_channel: "Standard QMS 8D workflow"
+    information_requirements: "D0-D8 report & action plan tracking"
+    required_sla: "< 24 h containment acknowledgement"
+    attachments_allowed: true
+  2:
+    target_functions: "Plant Quality Lead & Production Lead"
+    target_functions_cumulative: "Manufacturing Plant Quality + 8D Team + Plant Quality Lead & Production Lead"
+    to_roles:
+      - "Plant Quality Lead"
+      - "Production Lead"
+      - "Operations Management"
+    cc_optional_roles:
+      - "Key Account / Commercial Interface"
+    communication_channel: "Plant daily management review & formal 8D update"
+    information_requirements: "Verified D3 stock balance, Clean Point & Clock-1 interim 8D"
+    required_sla: "< 4 h plant leadership briefing / 24 h customer portal D3"
+    attachments_allowed: true
+  3:
+    target_functions: "Corporate Quality Management / Key Account / Commercial Interface / Operations Management"
+    target_functions_cumulative: "Plant Quality + Operations Management + Corporate Quality Management + Key Account / Commercial Interface + Business Unit Leadership"
+    to_roles:
+      - "Corporate Quality Management"
+      - "Key Account / Commercial Interface"
+      - "Operations Management"
+      - "Business Unit Leadership"
+    cc_optional_roles:
+      - "Plant Quality Lead"
+    communication_channel: "Immediate 9-field escalation email (attachments permitted)"
+    information_requirements: "Mandatory 9-field escalation email summary + D3 stock balance"
+    required_sla: "< 4 h executive escalation email"
+    attachments_allowed: true
+  4:
+    target_functions: "Executive Leadership / COO & Business Unit Leadership"
+    target_functions_cumulative: "Plant & Operations Management + Corporate Quality Management + Key Account / Commercial Interface + Business Unit Leadership + Executive Leadership / COO"
+    to_roles:
+      - "Executive Leadership / COO"
+      - "Business Unit Leadership"
+      - "Corporate Quality Management"
+      - "Operations Management"
+    cc_optional_roles:
+      - "Key Account / Commercial Interface"
+    communication_channel: "Immediate 9-field escalation email — SEND EMAIL WITHOUT ATTACHMENTS"
+    information_requirements: "Mandatory 9-field executive alert email WITHOUT attachments + crisis taskforce"
+    required_sla: "< 2 h executive alert (SEND EMAIL WITHOUT ATTACHMENTS)"
+    attachments_allowed: false
+
+email_template_fields:
+  - key: "affected_customer"
+    label_en: "Affected Automotive Customer / Plant"
+  - key: "part_name_and_number"
+    label_en: "Part Name & Part Number / Revision"
+  - key: "failure_description"
+    label_en: "Complaint Description & Defect Pattern"
+  - key: "failure_effect"
+    label_en: "Effect of Failure / Line-Stop / Field Impact"
+  - key: "function_and_safety_relevance"
+    label_en: "Functional & Product Safety / PSCR Relevance"
+  - key: "customer_statement_severity"
+    label_en: "Customer Statement & Escalation Status (Severity 1-4)"
+  - key: "internal_quality_statement"
+    label_en: "Manufacturing Plant Quality Statement & Immediate Containment (Clean Point)"
+  - key: "affected_amount_at_customer"
+    label_en: "Affected / Suspect Quantity at Customer"
+  - key: "multi_customer_and_total_quantity"
+    label_en: "Other Customers Affected & Total Suspect Quantity"

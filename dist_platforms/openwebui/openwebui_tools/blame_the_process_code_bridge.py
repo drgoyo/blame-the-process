@@ -1,9 +1,9 @@
 """
 title: Blame the Process Deterministic Quality Bridge
-author: David Oertel
-version: 1.2.0
+author: drgoyo
+version: 1.5.0
 license: MIT
-description: Deterministic Zero-LLM-Math helper tool for Open WebUI deployments without Jupyter Code Interpreter (c=0 Binomial/Hypergeometric sample size, AIAG-VDA 2019 FMEA Action Priority H/M/L, VDA Volume 8D 12-column rubric, and D0-D3 Precautionary Escalation evaluation).
+description: Deterministic Zero-LLM-Math helper tool for Open WebUI deployments without Jupyter Code Interpreter (c=0 Binomial/Hypergeometric sample size, AIAG-VDA 2019 FMEA Action Priority H/M/L, VDA Volume 8D 12-column rubric, and 4-Level Complaint Escalation Matrix evaluation).
 """
 
 from __future__ import annotations
@@ -19,9 +19,9 @@ except Exception:  # pragma: no cover - fallback when pydantic is absent
     BaseModel = None  # type: ignore[assignment]
     Field = None  # type: ignore[assignment]
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
-VERSION = "1.2.0"
+VERSION = "1.5.0"
 
 VDA_8D_COLUMNS: tuple[str, ...] = (
     "General",

@@ -1,9 +1,9 @@
-"""Comprehensive Multi-Platform & agentskills.io Verification Suite (v1.2.0).
+"""Comprehensive Multi-Platform & agentskills.io Verification Suite (v1.5.0).
 
 Verifies all 5 platform distributions (`dist_platforms/{librechat,gemini,openai,claude,openwebui}`)
 and all 6 release archives (`releases/*.zip`) against December-2026 platform specifications.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -40,19 +40,20 @@ EXPECTED_CANONICAL_SKILLS: tuple[str, ...] = (
     "8d-fmea-cp-ppf-advisor",
     "8d-report-auditor-and-scorer",
     "8d-vda63-process-auditor",
+    "8d-customer-wording-and-audit-shield",
     "8d-vda-aiag-excel-suite",
     "automotive-risk-assessment-v3",
 )
 ORCHESTRATOR_SKILL = "blame-the-process-orchestrator"
-EXPECTED_11_SKILLS: tuple[str, ...] = (ORCHESTRATOR_SKILL, *EXPECTED_CANONICAL_SKILLS)
+EXPECTED_12_SKILLS: tuple[str, ...] = (ORCHESTRATOR_SKILL, *EXPECTED_CANONICAL_SKILLS)
 
 EXPECTED_RELEASE_ZIPS: tuple[str, ...] = (
-    "Blame_the_Process_LibreChat_v1.2.0.zip",
-    "Blame_the_Process_Gemini_v1.2.0.zip",
-    "Blame_the_Process_OpenAI_v1.2.0.zip",
-    "Blame_the_Process_Claude_v1.2.0.zip",
-    "Blame_the_Process_OpenWebUI_v1.2.0.zip",
-    "Blame_the_Process_Universal_MultiPlatform_v1.2.0.zip",
+    "Blame_the_Process_LibreChat_v1.5.0.zip",
+    "Blame_the_Process_Gemini_v1.5.0.zip",
+    "Blame_the_Process_OpenAI_v1.5.0.zip",
+    "Blame_the_Process_Claude_v1.5.0.zip",
+    "Blame_the_Process_OpenWebUI_v1.5.0.zip",
+    "Blame_the_Process_Universal_MultiPlatform_v1.5.0.zip",
 )
 
 
@@ -90,9 +91,10 @@ def _assert_zip_clean_and_valid(zpath: Path, *, expected_root: str | None = None
             assert 1 <= len(meta["name"]) <= 64
             assert "claude" not in meta["name"] and "anthropic" not in meta["name"]
             assert 1 <= len(meta["description"]) <= 200
+            assert "do not use for" in meta["description"].lower()
             assert len(body.splitlines()) <= 500
             assert len(body) < 500_000
-            assert meta["author"] == "David Oertel"
+            assert meta["author"] == "drgoyo"
             assert meta["license"] == "MIT"
             return {"meta": meta, "body_lines": len(body.splitlines()), "unzipped_bytes": total_unzipped}
 
@@ -100,7 +102,6 @@ def _assert_zip_clean_and_valid(zpath: Path, *, expected_root: str | None = None
 
 
 def test_agentskills_io_universal_checks() -> None:
-    # Check all 10 canonical skills + All-in-One + Orchestrator across folders
     canonical_root = DIST_LIBRECHAT / "03_librechat_skills" / "skills"
     for sname in EXPECTED_CANONICAL_SKILLS:
         sdir = canonical_root / sname
@@ -113,19 +114,21 @@ def test_agentskills_io_universal_checks() -> None:
         assert len(sname) <= 64
         assert "claude" not in sname and "anthropic" not in sname
         assert len(meta["description"]) <= 200
+        assert "do not use for" in meta["description"].lower()
         assert len(meta["description"][:90].strip()) >= 40
         assert len(body.splitlines()) <= 500
         _assert_zip_clean_and_valid(DIST_LIBRECHAT / "03_librechat_skills" / f"{sname}.zip", expected_root=sname)
 
     aio_meta, aio_body = _parse_skill_md((DIST_LIBRECHAT / "03_librechat_skills" / "SKILL.md").read_text(encoding="utf-8"))
     assert len(aio_meta["description"]) <= 200
+    assert "do not use for" in aio_meta["description"].lower()
     assert len(aio_body.splitlines()) <= 500
 
 
 def test_gemini_platform_target() -> None:
     gem_root = DIST_PLATFORMS / "gemini"
     zips_dir = gem_root / "gemini_app_skills_zips"
-    for sname in EXPECTED_11_SKILLS:
+    for sname in EXPECTED_12_SKILLS:
         zpath = zips_dir / f"{sname}.zip"
         res = _assert_zip_clean_and_valid(zpath, expected_root=sname)
         assert res["unzipped_bytes"] < 100 * 1024 * 1024
@@ -140,7 +143,7 @@ def test_gemini_platform_target() -> None:
 
     cli_root = gem_root / "gemini_cli_and_antigravity"
     assert (cli_root / "GEMINI.md").is_file()
-    for sname in EXPECTED_11_SKILLS:
+    for sname in EXPECTED_12_SKILLS:
         assert (cli_root / ".agents" / "skills" / sname / "SKILL.md").is_file()
         assert (cli_root / ".gemini" / "skills" / sname / "SKILL.md").is_file()
 
@@ -155,8 +158,7 @@ def test_gemini_platform_target() -> None:
 def test_openai_platform_target(tmp_path: Path) -> None:
     oa_root = DIST_PLATFORMS / "openai"
 
-    # 1. ChatGPT Skills & Plugin bundle
-    for sname in EXPECTED_11_SKILLS:
+    for sname in EXPECTED_12_SKILLS:
         _assert_zip_clean_and_valid(
             oa_root / "chatgpt_skills_and_plugin" / "skills_zips" / f"{sname}.zip",
             expected_root=sname,
@@ -165,7 +167,6 @@ def test_openai_platform_target(tmp_path: Path) -> None:
     notes_txt = (oa_root / "chatgpt_skills_and_plugin" / "plugin_bundle" / "plugin_manifest_notes.md").read_text(encoding="utf-8")
     assert "Standard Chat / Instant" in notes_txt
 
-    # 2. ChatGPT Projects
     proj_instr = (oa_root / "chatgpt_projects" / "project_instructions.md").read_text(encoding="utf-8")
     assert len(proj_instr) <= 7800, f"project_instructions.md too long: {len(proj_instr)}"
 
@@ -178,10 +179,10 @@ def test_openai_platform_target(tmp_path: Path) -> None:
     with zipfile.ZipFile(tk_zip, "r") as zf:
         zf.extractall(unpack_dir)
     assert (unpack_dir / "scripts" / "case_kb_manager.py").is_file()
-    assert (unpack_dir / "scripts" / "intake_toc_and_context.py").is_file()
+    assert (unpack_dir / "scripts" / "spc_minitab_engine.py").is_file()
+    assert (unpack_dir / "scripts" / "wording_audit_shield.py").is_file()
     assert (unpack_dir / "references" / "templates" / "VDA_AIAG_8D_Report_Template_EN.xlsx").is_file()
 
-    # Verify unpacked toolkit runs a real 2-sheet 8D Excel export cleanly
     spec = importlib.util.spec_from_file_location("tk_export", unpack_dir / "scripts" / "export_8d_suite.py")
     assert spec is not None and spec.loader is not None
     tk_export = importlib.util.module_from_spec(spec)
@@ -190,7 +191,6 @@ def test_openai_platform_target(tmp_path: Path) -> None:
     res_export = tk_export.export_report("8d_en", {"case_id": "OA-8D-01", "title": "Toolkit Test"}, out_xlsx, lang="en")
     assert res_export["verify_xlsx"]["status"] == "PACKAGE_CHECK_PASSED"
 
-    # 3. Codex CLI
     codex_root = oa_root / "codex_cli"
     assert (codex_root / "AGENTS.md").is_file()
     total_desc = 0
@@ -209,7 +209,7 @@ def test_openai_platform_target(tmp_path: Path) -> None:
 
 def test_claude_platform_target() -> None:
     cl_root = DIST_PLATFORMS / "claude"
-    for sname in EXPECTED_11_SKILLS:
+    for sname in EXPECTED_12_SKILLS:
         res = _assert_zip_clean_and_valid(cl_root / "claude_skills_zips" / f"{sname}.zip", expected_root=sname)
         assert len(res["meta"]["description"]) <= 200
         assert (cl_root / "claude_code" / ".claude" / "skills" / sname / "SKILL.md").is_file()
@@ -226,7 +226,6 @@ def test_claude_platform_target() -> None:
 def test_openwebui_platform_target_and_code_bridge() -> None:
     ow_root = DIST_PLATFORMS / "openwebui"
 
-    # 1. Model export JSON
     models = json.loads((ow_root / "openwebui_model_export.json").read_text(encoding="utf-8"))
     assert isinstance(models, list) and len(models) == 1
     m0 = models[0]
@@ -237,7 +236,11 @@ def test_openwebui_platform_target_and_code_bridge() -> None:
     assert caps["citations"] is True
     assert set(m0["meta"]["skillIds"]) == set(EXPECTED_CANONICAL_SKILLS)
 
-    # 2. 10 individual skill ZIPs + Bulk ZIP with SKILL.md + references/ and 0 symlinks
+    # Flat Knowledge Collection check (24 .md + 1 JSON, 0 subfolders)
+    know_dir = ow_root / "knowledge_collection"
+    assert [p for p in know_dir.iterdir() if p.is_dir()] == []
+    assert len(list(know_dir.glob("*.md"))) == 24
+
     zips_dir = ow_root / "openwebui_skills_zips"
     for sname in EXPECTED_CANONICAL_SKILLS:
         _assert_zip_clean_and_valid(zips_dir / f"{sname}.zip", expected_root=sname)
@@ -250,7 +253,6 @@ def test_openwebui_platform_target_and_code_bridge() -> None:
             assert f"{sname}/SKILL.md" in names
             assert any(n.startswith(f"{sname}/references/") for n in names)
 
-    # 3. Deterministic Open WebUI Python Tool bridge syntax & unit tests
     bridge_path = ow_root / "openwebui_tools" / "blame_the_process_code_bridge.py"
     py_compile.compile(str(bridge_path), doraise=True)
     spec = importlib.util.spec_from_file_location("ow_bridge", bridge_path)
@@ -283,8 +285,8 @@ def test_openwebui_platform_target_and_code_bridge() -> None:
 
 
 def test_all_6_release_archives_and_sha256_manifest() -> None:
-    if not all((RELEASES_DIR / z).is_file() for z in EXPECTED_RELEASE_ZIPS):
-        pytest.skip("Release ZIPs not built in releases/ directory")
+    for z in EXPECTED_RELEASE_ZIPS:
+        assert (RELEASES_DIR / z).is_file(), f"Missing expected release ZIP: releases/{z}"
 
     sha_txt = (RELEASES_DIR / "SHA256SUMS.txt").read_text(encoding="utf-8").strip().splitlines()
     sha_map = {}
@@ -293,8 +295,8 @@ def test_all_6_release_archives_and_sha256_manifest() -> None:
         sha_map[fname] = digest
 
     manifest = json.loads((RELEASES_DIR / "RELEASE_MANIFEST_SHA256.json").read_text(encoding="utf-8"))
-    assert manifest["release_tag"] == "v1.2.0"
-    assert manifest["author"] == "David Oertel"
+    assert manifest["release_tag"] == "v1.5.0"
+    assert manifest["author"] == "drgoyo"
     assert manifest["license"] == "MIT"
 
     for zname in EXPECTED_RELEASE_ZIPS:

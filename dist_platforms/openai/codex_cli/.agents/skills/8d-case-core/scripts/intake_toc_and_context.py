@@ -15,7 +15,7 @@ Guarantees:
 - Two-Pass embedded Navigation Map (`<!-- NAV_MAP_START -->` ... `<!-- NAV_MAP_END -->`) with
   verified 1-indexed `Lstart-Lend` pointers, plus `<src_id>_nav.md` sidecar for >150 pages or >1.8 MiB.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -39,7 +39,7 @@ import openpyxl
 from PIL import Image
 from pypdf import PdfReader
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 __author__ = AUTHOR
 __license__ = LICENSE

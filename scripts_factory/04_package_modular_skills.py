@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Generate agentskills.io-compliant SKILL.md manifests, assemble all 10 modular skills, pack 10 + 1 ZIPs, and validate.
+"""Generate agentskills.io-compliant SKILL.md manifests, assemble all 11 modular skills, pack 11 + 1 ZIPs, and validate.
 
 Enforces the strict cross-platform agentskills.io intersection (LibreChat, Google Gemini Skills,
 OpenAI ChatGPT Skills/Plugins & Codex CLI, Anthropic Claude Custom Skills & Claude Code, Open WebUI >= v0.12.0):
 - `name`: 1-64 chars, `^[a-z0-9]+(-[a-z0-9]+)*$`, matches folder name, never contains "claude" or "anthropic".
-- `description`: strictly `<= 200` characters with primary semantic triggers in the first 90 characters.
+- `description`: strictly `<= 200` characters with primary semantic triggers in the first 90 characters and `"Do not use for..."` exclusion trigger.
 - `SKILL.md`: body `<= 500` lines, clean `scripts/` and `references/` in every skill, zero hidden/compiled files or symlinks.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -24,9 +24,9 @@ from typing import Any
 
 import yaml
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
-SKILL_VERSION = "1.2.0"
+SKILL_VERSION = "1.5.0"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = REPO_ROOT / "dist_librechat"
@@ -53,73 +53,74 @@ EXCLUDED_SUFFIXES = frozenset({".pyc", ".pyo", ".pyd"})
 SKILL_SPECS: list[dict[str, Any]] = [
     {
         "name": "8d-case-core",
-        "description": "8D case state, 100% TOC/file/user-input intake & quality gates in /mnt/data/case_kb_master.json; Two-Pass Nav-Maps, numeric fidelity, 30s briefings, 6M blindspots, and QDX XML.",
+        "description": "8D case state, 100% TOC/file/turn intake, 3-step context gate, backup handoff & rehydration in /mnt/data. Do not use for SPC/MSA math or customer wording scans.",
         "standards_mapped": ["IATF 16949:2016 (10.2.3)", "VDA Volume 8D (2018)", "VDA Volume 7 QDX", "OWASP LLM01:2026"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run case_kb_manager.py, intake_toc_and_context.py, slice_reader.py, and verify_fidelity.py in /mnt/data."},
         ],
         "optional_tools": [
-            {"tool": "file_search", "purpose": "Resolve standards references using references/kb_index.json (never query active uploads via File Search)."},
-            {"tool": "ask_user_question", "purpose": "Confirm Pre-8D container choice or resolve open hard-stop blockers (<= 3 options)."},
+            {"tool": "file_search", "purpose": "Resolve flat 24-file KB references via references/kb_index.json (never query active uploads via File Search)."},
+            {"tool": "ask_user_question", "purpose": "Run the 3-Step Context Understanding Gate or confirm Pre-8D triage (<= 3 options; free-text allowed)."},
+            {"tool": "subagent:spec-research-subagent", "purpose": "Optional read-only 9-field text handoff (share_files: false, attachments_forwarded: False) for technical specs."},
         ],
-        "scripts": ["case_kb_manager.py", "intake_toc_and_context.py", "slice_reader.py", "verify_fidelity.py"],
+        "scripts": ["case_kb_manager.py", "intake_toc_and_context.py", "slice_reader.py", "verify_fidelity.py", "stats_8d.py"],
         "refs": ["kb_index.json", "tool_routing_rules.yaml"],
         "templates": [],
-        "when_to_use": "Trigger at D0 intake, on every new upload in /mnt/data, on every substantive user chat turn (user_inputs_ledger), on session resumption (> 24h pause), before phase transitions, or when generating a QDX XML export.",
+        "when_to_use": "Trigger at D0 intake, on every new upload (including Case_Backup_Handoff.md or prior .xlsx rehydration), on substantive user chat turns, after > 24h pauses, before discipline gates, or when exporting QDX XML.",
         "checklist": [
-            "Step 1 (Intake & Topological TOC Sync): Register 100% of uploaded artifacts via `ingest_file(..., intake_dir='/mnt/data/intake')` or `intake_toc_and_context.py` to emit `<src_id>_inventory.json` and `<src_id>_clean.md` (plus `<src_id>_nav.md` sidecar on >150 pages or >1.8 MiB) without altering originals.",
-            "Step 2 (Mathematical Fidelity Proof): Run `verify_fidelity.py` on every `<src_id>_inventory.json` to verify 100% numeric & sign multiset invariance (`numeric_invariants_ok`) and exact `Lstart-Lend` Nav-Map pointers (`nav_pointers_ok`).",
-            "Step 3 (Two-Pass Slicing & 100% Set Reconciliation): Inspect `slice_reader.py --nav-only`, systematically read every unit/sheet/ghost page with `--mark-consumed` (`scan_coverage == 1.0`), resolve `<50`-alnum `ocr_required_pages` or `PENDING_VISION` items, and lock via deterministic `mark_source_complete()`.",
-            "Step 4 (User-Input Ledger & Quality Gates): Archive every substantive user turn via `log_user_input()` (`INP-xxx`), resolve to `CONSUMED_100PCT` via `mark_user_input_consumed()` with verified `EV-xxx`, run `audit_case()`, and refresh `/mnt/data/case_briefing.md` via `save_master()`.",
+            "Step 1 (Intake, Rehydration & TOC Sync): If a `*_Case_Backup_Handoff_*.md` or prior 8D `.xlsx` is uploaded, run `rehydrate_case_from_backup_or_xlsx()`. Otherwise parse 100% of uploads via `ingest_file(..., intake_dir='/mnt/data/intake')` and verify `verify_fidelity.py` (`numeric_invariants_ok` & `nav_pointers_ok`).",
+            "Step 2 (Two-Pass Slicing & User-Input Ledger): Slice multi-page/multi-sheet sources via `slice_reader.py --mark-consumed` (`scan_coverage == 1.0`), tag `register_evidence(..., claim_type=...)`, track D4 `CONFIRMED_BY_TEST` / `REJECTED_BY_DATA` (`register_d4_cause`) and D3-D7 action statuses (`register_action_item`), and log turns via `log_user_input()`.",
+            "Step 3 (3-Step Context Understanding Gate): Build `build_context_understanding_gate()` (3-line mirror: `Understood`, `Applicable Technical Specs`, `Open Gaps / Contradictions`) + `ask_user_question` (`<= 3` options, free-text & 'Not yet decidable' allowed; non-blocking on urgent 24h D3). Sanitize any optional `prepare_spec_research_request()` handoff (`attachments_forwarded: False`).",
+            "Step 4 (Briefing & Companion Backup Handoff): Refresh `/mnt/data/case_briefing.md` via `save_master()` and emit `<case_id>_Case_Backup_Handoff_v01_<sha8>.md` via `export_case_backup_handoff()` alongside milestones or on user request.",
         ],
         "workflow": [
-            "Initialize or load `/mnt/data/case_kb_master.json` using `create_empty_case()`.",
-            "Run `ingest_file(master, path, role, intake_dir='/mnt/data/intake')` (or `intake_toc_and_context.py`) followed immediately by `verify_fidelity.py --inventory /mnt/data/intake/<src_id>_inventory.json`.",
-            "For multi-page (>15 pages) or multi-sheet files, run `slice_reader.py --nav-only` and consume all `required_unit_ids` (`--pages`, `--section`, `--sheet`, `--lines` with `--mark-consumed`), resolve any `OCR_OR_VISION_REQUIRED` / `PENDING_VISION` flags via `resolve_ocr_or_vision()`, and verify completion via `mark_source_complete()`.",
-            "Log every substantive user turn with `log_user_input()`, bind extracted facts to `EV-xxx` via `mark_user_input_consumed()`, validate `audit_case()` (`0` open `CRITICAL` hard stops), and persist `/mnt/data/case_briefing.md` (with the 100% Context Coverage bar) via `save_master()`.",
+            "Initialize/load `/mnt/data/cases/<case_id>/case_kb_master.json` (or `/mnt/data/case_kb_master.json`) or rehydrate seamlessly via `rehydrate_case_from_backup_or_xlsx()`.",
+            "Ingest uploaded files non-destructively via `ingest_file()` + `verify_fidelity.py`, consume all `required_unit_ids` via `slice_reader.py --mark-consumed`, and seal via `mark_source_complete()`.",
+            "Present the 3-line Context Mirror (`build_context_understanding_gate()`) paired with `ask_user_question` (or numbered plain-text fallback when unavailable).",
+            "Maintain `register_d4_cause()` (`REVIEW | VERIFIED | CONFIRMED_BY_TEST | REJECTED_BY_DATA`) and `register_action_item()` (`PROPOSED` blocked from D6 via `project_d6_implemented_actions()`), validate `audit_case()`, and export `Case_Backup_Handoff.md`.",
         ],
         "constraints": [
-            "MUST NEVER overwrite original uploaded files or mark a source `PROCESSED_100PCT` when `scan_coverage < 1.0`, `numeric_invariants_ok == False`, or `ghost_pages` / `ocr_required_pages` / `PENDING_VISION` remain unresolved.",
-            "MUST NEVER evaluate active uploaded case files solely through File Search or leave `user_inputs_ledger` entries in `PENDING` status before sign-off.",
-            "MUST NEVER accept human/operator error alone as D4 root cause or retraining alone as D5 permanent corrective action.",
+            "MUST NEVER overwrite original uploads, forward binary/image attachments to `spec-research-subagent`, or mark sources `PROCESSED_100PCT` when `scan_coverage < 1.0`.",
+            "MUST NEVER project `PROPOSED` actions into D6 implemented effectiveness or mark `CONFIRMED_BY_TEST` without resolvable `test_evidence_refs`.",
+            "MUST NEVER write internal backup JSON markers into customer `.xlsx` sheets — keep backups strictly in separate `<case_id>_Case_Backup_Handoff_v<seq>_<sha8>.md` files.",
             "MUST preserve Human-in-the-Loop approval (`PENDING_HUMAN_REVIEW`) for formal sign-offs.",
         ],
     },
     {
         "name": "8d-initial-escalation-evaluation",
-        "description": "D0/D2/D3 automotive escalation evaluator scoring Severity (SEV-1..4) x Scope (SCOPE-1..4) across L0_GREEN..L3_RED with safety overrides and Precautionary Hold on missing inputs.",
-        "standards_mapped": ["AIAG-VDA FMEA (S=8/9/10)", "VDA PSCR", "OEM CSR Escalation Tiers"],
+        "description": "4-Level complaint escalation evaluator (Severity 1-4 x Internal A&B 1-3 -> Level 0-4), PSCR gate & Level 3/4 9-field email draft. Do not use for 5x5 Risk v3.1.",
+        "standards_mapped": ["Automotive 4-Level Escalation Matrix", "VDA PSCR", "IATF 16949:2016 (10.2.3)"],
         "required_tools": [
-            {"tool": "execute_code", "purpose": "Run escalation_evaluator.py against case_kb_master.json and escalation_rules.yaml."},
+            {"tool": "execute_code", "purpose": "Run escalation_evaluator.py against case_kb_master.json and references/escalation_rules.yaml."},
         ],
         "optional_tools": [
-            {"tool": "ask_user_question", "purpose": "Collect missing safety, field, multi-OEM, or clean-point answers when PRECAUTIONARY_HOLD fires."},
-            {"tool": "pptx-brand-skill", "purpose": "Optional companion skill to build an executive briefing deck on L2_ORANGE or L3_RED tiers."},
+            {"tool": "ask_user_question", "purpose": "Collect pending internal Plant Quality A (Occurrence 1-3) or B (Detection 1-3) ratings when PROVISIONAL_MISSING_INPUTS fires."},
+            {"tool": "pptx-brand-skill", "purpose": "Optional companion skill to build an executive briefing deck on Level 3 or Level 4 cases."},
         ],
         "scripts": ["escalation_evaluator.py", "case_kb_manager.py"],
         "refs": ["escalation_rules.yaml"],
         "templates": [],
-        "when_to_use": "Trigger at D0 intake, after D2 characterization, after D3 containment balance updates, or whenever safety, field exposure, or line-stop risk changes.",
+        "when_to_use": "Trigger at D0 intake, after D2 defect characterization, after D3 containment/sorting updates, or whenever customer perception, failure effect, internal Poka-Yoke/detection, or product safety status changes.",
         "checklist": [
-            "Provide explicit values or None for critical fields (`safety_regulatory_risk`, `field_exposure`, `multi_oem_impact`, `clean_point`).",
-            "Confirm `L0_GREEN` is blocked via `PRECAUTIONARY_HOLD` whenever critical inputs are missing.",
-            "Persist `escalation_history` and `current_escalation` into `/mnt/data/case_kb_master.json`.",
-            "Present notification drafts marked `HUMAN_CONFIRMATION_REQUIRED` with transparent EV-xxx rationale.",
+            "Compute Customer-Side `Severity = max(Customer Perception 1..4, Effect of Failure 1..4)`.",
+            "Evaluate Manufacturing Plant Quality `A - Internal Occurrence (1..3)` and `B - Internal Detection (1..3)` via `matrix_ab(B, A)` -> `End-Rating Level 0..4` (or output exact `PROVISIONAL_MISSING_INPUTS` corridor `provisional_level_min..max` if A/B are pending).",
+            "Output all mandatory contract fields (`Customer Perception`, `Effect of Failure`, `Severity`, `A - Internal Occurrence`, `B - Internal Detection`, `A & B`, `Escalation Level`, `Target Functions`, `Notification Channel`, `Information Requirements`).",
+            "Auto-generate the 9-field English escalation email draft whenever `Escalation Level >= 3`, enforcing **`SEND EMAIL WITHOUT ATTACHMENTS` (`attachments_allowed: False`)** at `Level 4` and `PSCR` involvement on safety/liability exposure (`HUMAN_CONFIRMATION_REQUIRED`).",
         ],
         "workflow": [
-            "Assemble D0/D2/D3 input dictionary from `/mnt/data/case_kb_master.json`.",
-            "Call `evaluate_escalation(master, inputs, pass_id='PASS_D0'|'PASS_D2'|'PASS_D3')`.",
-            "Call `persist_escalation_and_briefing(master, result)` so `/mnt/data/case_briefing.md` shows the active escalation tier.",
-            "If `precautionary_hold` is True, ask at most 2-3 bundled clarification questions.",
+            "Extract `customer_perception (1..4)`, `effect_of_failure (1..4)`, `internal_occurrence_a (1..3 | None)`, `internal_detection_b (1..3 | None)`, and `pscr_safety_flag` from verified evidence.",
+            "Call `evaluate_escalation(master, inputs, pass_id='PASS_D0'|'PASS_D2'|'PASS_D3')` and `persist_escalation_and_briefing(master, result)`.",
+            "Render `format_partner_escalation_markdown(result)` including the 9-field email draft for Level >= 3 (`[MISSING INPUT]` for unknowns).",
         ],
         "constraints": [
-            "MUST NEVER return L0_GREEN while safety, field, multi-OEM, or clean-point status is unknown.",
-            "MUST NEVER trigger autonomous external customer or management notifications without `HUMAN_CONFIRMATION_REQUIRED`.",
+            "MUST NEVER guess missing internal `A` or `B` scores or return a finalized `Level 0` while critical inputs are unknown (`PROVISIONAL_MISSING_INPUTS`).",
+            "MUST NEVER attach files or recommend attachments on a `Level 4` immediate executive alert (`attachments_allowed: False`).",
+            "MUST NEVER send autonomous external/executive emails without `HUMAN_CONFIRMATION_REQUIRED`.",
         ],
     },
     {
         "name": "8d-multimodal-vision-inspector",
-        "description": "Multimodal defect photo, microsection, GD&T drawing & plot inspector with lossless 2x2 crops, unreadable flags, and strict VISUAL_OBSERVATION vs. DERIVED_HYPOTHESIS separation.",
+        "description": "Multimodal photo, microsection, GD&T & plot inspector with lossless 2x2 crops and VISUAL_OBSERVATION vs. DERIVED_HYPOTHESIS split. Do not use for Excel exports.",
         "standards_mapped": ["VDA Field Failure Analysis", "AIAG CQI-20", "OWASP LLM01:2026"],
         "required_tools": [
             {"tool": "vision", "purpose": "Inspect defect images, microsections, schematics, and crops visually."},
@@ -152,10 +153,10 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-rca-ishikawa-5why",
-        "description": "D4 root cause validator for 6M Ishikawa governance, Kepner-Tregoe IS/IS-NOT distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic checks, and Slate Mermaid RCA/FTA diagrams.",
+        "description": "D4 6M Ishikawa, KT IS/IS-NOT, RCO/RCE 5-Why reverse logic, FB Y/N/? check, 15m Gemba tests & native Fishbone PNG fallback. Do not use for SPC or Excel exports.",
         "standards_mapped": ["IATF 16949:2016 (10.2.3)", "AIAG CQI-20", "VDA Volume 8D"],
         "required_tools": [
-            {"tool": "execute_code", "purpose": "Run rca_validator.py and mermaid_8d.py for deterministic RCA and diagram checks."},
+            {"tool": "execute_code", "purpose": "Run rca_validator.py and mermaid_8d.py for deterministic RCA, FB Y/N/? mapping, 15-min co-creation, and native Fishbone PNGs."},
         ],
         "optional_tools": [
             {"tool": "artifacts", "purpose": "Render validated Ishikawa 6M + 5-Why Hybrid or FTA Mermaid diagrams."},
@@ -164,63 +165,64 @@ SKILL_SPECS: list[dict[str, Any]] = [
         "scripts": ["mermaid_8d.py", "rca_validator.py"],
         "refs": [],
         "templates": [],
-        "when_to_use": "Trigger during D2 IS/IS-NOT structuring and D4 root cause modeling to verify 6M coverage, reverse-logic causation, and Mermaid output.",
+        "when_to_use": "Trigger during D2 IS/IS-NOT structuring and D4 root cause modeling to co-create 15-min shopfloor exclusion tests, validate 6M + RCO/RCE/Systemic 5-Why chains, map Fishbone Y/N/? checks, and render Mermaid or `< 800 KiB` native PNG diagrams.",
         "checklist": [
-            "Confirm KT IS/IS-NOT captures Distinctions and Changes across What, Where, When, and Extent.",
-            "Verify 6M coverage levels (`HIGH`/`MEDIUM`/`LOW`/`NONE`) and surface Gap Alert when >= 2 branches are LOW/NONE.",
-            "Maintain strictly separate chains for Occurrence (RCO) and Non-Detection/Escape (RCE).",
-            "Execute `run_5why_reverse_test()` and clamp Mermaid node labels <= 44 characters.",
+            "Co-create 2-3 contrasting physical/systemic hypotheses paired with concrete 15-minute shopfloor exclusion tests (`build_d4_cocreation_hypotheses()`), preserving ruled-out paths as `REJECTED_BY_DATA`.",
+            "Verify 6M coverage (`>= 2` LOW/NONE -> Gap Alert), KT IS/IS-NOT distinctions, strictly separate Occurrence (RCO) & Non-Detection/Escape (RCE) chains, and Escape-Point Control Plan / test-step binding (`validate_escape_point_cp_binding()`).",
+            "Map Fishbone check strictly via `map_cause_to_fb_check()`: `Y` ONLY on `CONFIRMED_BY_TEST` with valid `test_evidence_refs`, `N` on `REJECTED_BY_DATA`, `?` otherwise (`build_verbal_test_partner_bridge()` when a QE reports a verbal trial without a PDF yet).",
+            "Render `render_ishikawa_5why_hybrid()` (`<= 44`-char labels) and auto-generate `< 800 KiB` `_v01_<sha8>.png` via `render_fishbone_with_local_fallback()` for Sheet-2 Excel embedding.",
         ],
         "workflow": [
-            "Build 6M dictionary across `Man`, `Machine`, `Method`, `Material`, `Measurement`, `Milieu`.",
-            "Run `validate_rca_package(ishikawa_6m, rco_chain, rce_chain, kt_rows)` to verify separation and reverse logic.",
-            "Render `render_ishikawa_5why_hybrid()` or `render_fta()` in clean Slate styling for Artifact display.",
+            "Solicit the QE's Gemba observation and generate 2-3 contrasting D4 hypotheses + 15-min shopfloor exclusion tests via `build_d4_cocreation_hypotheses()`.",
+            "Run `validate_rca_package(ishikawa_6m, rco_chain, rce_chain, kt_rows)` and `validate_escape_point_cp_binding(escape_text)`.",
+            "Map branch statuses with `map_cause_to_fb_check()` (using `build_verbal_test_partner_bridge()` for verbal trials) and render Mermaid + local `< 800 KiB` Matplotlib Fishbone PNG via `render_fishbone_with_local_fallback()`.",
         ],
         "constraints": [
-            "MUST NEVER merge RCO and RCE into one generic 5-Why chain.",
+            "MUST NEVER merge RCO and RCE into one generic 5-Why chain or output `FB = 'Y'` without empirical `CONFIRMED_BY_TEST` + `test_evidence_refs`.",
             "MUST NEVER stop a 5-Why chain below depth 3 or treat operator error as a root cause without systemic cause.",
         ],
     },
     {
         "name": "8d-stats-and-msa",
-        "description": "Zero-LLM-Math automotive statistics: MSA Type 1 (Cg/Cgk), VDA 5 Gage R&R, Cohen's Kappa, SPC (Cp/Cpk) + Shapiro-Wilk, Welch/MWU/Fisher/FDR, and c=0 Binomial/Hypergeometric plans.",
-        "standards_mapped": ["VDA Volume 5 (2021)", "AIAG MSA 4th Ed.", "AIAG-VDA SPC (2026)", "IATF 16949 SI 20"],
+        "description": "Minitab-equivalent 14-dist ID, 3P guard, Rule-1 Sixpack, 2026 SPC (.G/.Z/Cwk), Crossed ANOVA Gage R&R, VDA 5 & c=0 plans. Do not use for qualitative 5-Why text.",
+        "standards_mapped": ["AIAG-VDA SPC (July 2026)", "ISO 22514-2 / 22514-7", "VDA Volume 5 (2021)", "AIAG MSA 4th Ed."],
         "required_tools": [
-            {"tool": "execute_code", "purpose": "Execute stats_8d.py calculations inside /mnt/data (Zero-LLM-Math)."},
+            {"tool": "execute_code", "purpose": "Execute stats_8d.py, spc_minitab_engine.py, capability_sixpack_plot.py, msa_anova.py, and spc_msa_interpreter.py in /mnt/data."},
         ],
         "optional_tools": [
-            {"tool": "calculator", "purpose": "Use Calculator instead of Python for trivial L1 PPM, scrap %, or day-delta arithmetic."},
+            {"tool": "calculator", "purpose": "Use Calculator instead of Python for trivial L1 PPM (denominator > 0), scrap %, or day-delta arithmetic."},
             {"tool": "wolfram", "purpose": "Independent cross-check of symbolic distributions using strictly anonymized numeric inputs."},
         ],
-        "scripts": ["stats_8d.py"],
-        "refs": [],
+        "scripts": ["stats_8d.py", "spc_minitab_engine.py", "capability_sixpack_plot.py", "msa_anova.py", "spc_msa_interpreter.py"],
+        "refs": ["capability_sixpack_interpretation_kb.md", "msa_and_gage_rr_interpretation_kb.md"],
         "templates": [],
-        "when_to_use": "Trigger during D2 measurement capability validation, D4 Good-vs-Bad comparison / multi-factor hypothesis screening, or D6 effectiveness and c=0 sampling proof.",
+        "when_to_use": "Trigger during D2 measurement validation (Type 1 Cg/Cgk, Crossed 2-Way ANOVA Gage R&R, VDA 5 Q_MS/Q_MP, Kappa), D4 Good-vs-Bad / 14-distribution ID / Capability Sixpack analysis, or D6 effectiveness and c=0 sampling proof.",
         "checklist": [
-            "Validate measurement capability (`msa_type1_cg_cgk`, `msa_vda5_gage_rr`, or `cohens_kappa >= 0.75`) BEFORE interpreting defect statistics.",
-            "Check normality (`shapiro_p >= 0.05`) before relying solely on Cp/Cpk or parametric t-tests.",
-            "Apply Benjamini-Hochberg FDR correction (`benjamini_hochberg_fdr`) when testing multiple D4 hypotheses.",
-            "Verify D6 zero-defect sample plans via `c0_sample_size_binomial` or `c0_sample_size_hypergeometric`.",
+            "Validate measurement capability (`msa_gage_rr_anova` with `alpha=0.25` pooling & `xbar_pct_outside_limits >= 50%` anti-trap, `msa_type1_cg_cgk`, `vda5_uncertainty_budget`, or `cohens_kappa` / `fleiss_kappa`) BEFORE interpreting process capability.",
+            "Run `identify_distributions_14()` (3P boundary degeneracy guard -> automatic 2P/Johnson fallback) and `capability_sixpack_analysis(..., alarm_profile='standard_rule1')` (`ddof=1`, Rules 2-8 as non-blocking `diagnostic_hints[]` against alert fatigue).",
+            "Interpret via `interpret_capability_sixpack()` (`references/capability_sixpack_interpretation_kb.md`), reporting classical `Cp/Cpk`/`Pp/Ppk` alongside `aiag_vda_2026_view` (`.G` ISO 22514-2 vs. `.Z` Z-score + `Cwk`), and export `< 800 KiB` `_v01_<sha8>.png` Sixpack plots.",
+            "Verify D6 zero-defect sample plans via `c0_sample_size_binomial` or `c0_sample_size_hypergeometric` and guard rates with `compute_verified_rate_or_ppm()` (`denominator <= 0 -> MISSING`).",
         ],
         "workflow": [
-            "Load validated dataset from `/mnt/data` (or clean numeric arrays provided by user).",
-            "Call relevant `stats_8d.py` functions without performing mental or inline LLM arithmetic.",
-            "Store rounded quantitative summary metrics back into `/mnt/data/case_kb_master.json` with source reference.",
+            "Load validated dataset from `/mnt/data` (zero runtime `pip install`; pure `numpy`/`scipy`/`pandas`/`matplotlib`).",
+            "Execute `msa_gage_rr_anova()` + `interpret_gage_rr()` or `capability_sixpack_analysis()` + `plot_capability_sixpack()` + `interpret_capability_sixpack()`.",
+            "Persist rounded metrics and `< 800 KiB` collision-free `_v01_<sha8>.png` chart paths into `case_kb_master.json` for Sheet-2 Excel embedding.",
         ],
         "constraints": [
-            "MUST NEVER estimate p-values, Cpk, Kappa, or c=0 sample sizes mentally (Zero-LLM-Math).",
+            "MUST NEVER estimate p-values, Cpk/Ppk/Cwk, Gage R&R, or c=0 sample sizes mentally (Zero-LLM-Math) or use `ddof=0` on sample standard deviations.",
+            "MUST NEVER report normal `Cp/Cpk` on untransformed non-normal distributions or misread an MSA Xbar chart with points outside limits as 'out of control'.",
             "MUST NEVER transmit part numbers, customer names, or raw confidential CSVs to Wolfram.",
         ],
     },
     {
         "name": "8d-fmea-cp-ppf-advisor",
-        "description": "AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), AIAG Control Plan 2024 readiness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and VDA Volume 2 PPA / PPAP trigger checks.",
+        "description": "AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), Control Plan 2024 readiness (Poka-Yoke, Red-Rabbit) & VDA 2 PPA triggers. Do not use for SPC or Gage R&R.",
         "standards_mapped": ["AIAG-VDA FMEA (2019)", "AIAG Control Plan (1st Ed. 2024)", "VDA Volume 2 PPA (7th Ed. 2026)", "IEC 82079-1 SAFE"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run fmea_ap_engine.py deterministically for AP lookup, CP 2024 readiness, and PPA triggers."},
         ],
         "optional_tools": [
-            {"tool": "file_search", "purpose": "Consult KB-12 (CQI-18) and KB-13 (VDA 6.3 / Core Tools 2024-2026) when detailing prevention rows."},
+            {"tool": "file_search", "purpose": "Consult flat KB docs 27_aiag_cqi_18_error_proofing_reference.md and 28_vda_6_3_2023_and_core_tools_2024_2026_reference.md."},
         ],
         "scripts": ["fmea_ap_engine.py"],
         "refs": [],
@@ -244,8 +246,8 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-report-auditor-and-scorer",
-        "description": "Supplier & internal 8D report auditor scoring all 12 VDA Volume 8D columns (Basic OK/NOK where 1 NOK = overall NOK + Excellence %) and screening 21 OEM SQE rejection triggers.",
-        "standards_mapped": ["VDA Volume 8D (2018)", "IATF 16949 SI 20", "Automotive SQE Rejection Criteria"],
+        "description": "12-column VDA Volume 8D report auditor (Basic OK/NOK + Excellence %), D6 PROPOSED lock, clean-point/CP checks & SQE triggers. Do not use for customer prose edits.",
+        "standards_mapped": ["VDA Volume 8D (2018)", "IATF 16949 SI 20", "Customer SQE Portal Criteria"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run audit_8d_report.py against references/vda_8d_assessment_rubric.json."},
         ],
@@ -256,12 +258,12 @@ SKILL_SPECS: list[dict[str, Any]] = [
         "scripts": ["audit_8d_report.py", "case_kb_manager.py"],
         "refs": ["vda_8d_assessment_rubric.json"],
         "templates": [],
-        "when_to_use": "Trigger when reviewing an incoming supplier 8D report for acceptance/rejection OR before submitting an authored 8D report to an OEM portal.",
+        "when_to_use": "Trigger when reviewing an incoming supplier 8D report for acceptance/rejection OR before submitting an authored 8D report to a customer portal.",
         "checklist": [
-            "Score all 12 VDA 8D columns (`General`, `D1`..`D8`) for Basic (`OK`/`NOK`) and Excellence (`0-100%`).",
-            "Enforce unweighted rule: any single `NOK` column forces `overall_basic = 'NOK'`.",
-            "Surface all triggered SQE rejection points (e.g., future tense D3, human-error D4, retraining-only D5).",
-            "Flag critical OEM submissions for fresh-context VDA 6.3 / Frame-Lock cross-check.",
+            "Score all 12 VDA 8D columns (`General`, `D1`..`D8`) for Basic (`OK`/`NOK`, `1 NOK = overall NOK`) and Excellence (`0-100%`).",
+            "Verify physical D3 Clean-Point part/label marking (`d3_clean_point_marking`), D4 Escape-Point Control Plan / test-step reference (`d4_escape_cp_reference`), and D7 FMEA revision + Read-Across (`d7_fmea_revision`, `d7_read_across_done`).",
+            "Enforce `D6_PROPOSED_ACTION_LOCK`: reject any `PROPOSED` action listed inside D6 implemented effectiveness (`D6_O`/`D6_N` -> `NOK`).",
+            "Surface all triggered SQE rejection points and recommend fresh-context VDA 6.3 review on critical submissions.",
         ],
         "workflow": [
             "Parse supplier or active case payload into structured discipline dictionary.",
@@ -269,13 +271,13 @@ SKILL_SPECS: list[dict[str, Any]] = [
             "If `overall_basic == 'NOK'`, output evidence gaps and constructive `supplier_rejection_draft` for human review.",
         ],
         "constraints": [
-            "MUST NEVER pass an 8D report as Overall Basic `OK` if any single discipline column is `NOK`.",
+            "MUST NEVER pass an 8D report as Overall Basic `OK` if any single discipline column is `NOK` or if `PROPOSED` actions appear in D6.",
             "MUST maintain legally neutral, evidence-based tone without accusing individuals.",
         ],
     },
     {
         "name": "8d-vda63-process-auditor",
-        "description": "VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with automatic (*) asterisk and <70%/<80% downgrade rules plus a 150-250 word Frame-Lock steelman counter-argument.",
+        "description": "VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with (*) and <70%/<80% downgrades plus 150-250w Frame-Lock challenge. Do not use for Excel template export.",
         "standards_mapped": ["VDA 6.3:2023 (P6/P7)", "IATF 16949:2016", "VDA Volume 20 AIQM"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run vda63_scorer.py deterministically on P6/P7 question evaluations."},
@@ -286,12 +288,12 @@ SKILL_SPECS: list[dict[str, Any]] = [
         "scripts": ["vda63_scorer.py"],
         "refs": [],
         "templates": [],
-        "when_to_use": "Trigger before closing critical OEM 8D reports (Pre-D3/D5/D8), on repeat defects, on L3_RED cases, or when conducting VDA 6.3 P6/P7 process verification.",
+        "when_to_use": "Trigger before closing critical customer 8D reports (Pre-D3/D5/D8), on repeat defects, on Level 3/4 escalations, or when conducting VDA 6.3 P6/P7 process verification.",
         "checklist": [
             "Accept only `{0, 4, 6, 8, 10}` question scores (`None` for non-applicable).",
             "Enforce automatic downgrade to `B` on any `(*)` score=4, non-`(*)` score=0, or element `[70%, 80%)`.",
             "Enforce automatic downgrade to `C` on any `(*)` score=0 or element `< 70%`.",
-            "Generate 150-250 word Frame-Lock steelman challenge before final OEM submission.",
+            "Generate 150-250 word Frame-Lock steelman challenge before final customer submission.",
         ],
         "workflow": [
             "Evaluate relevant P6 (Manufacturing) and P7 (Customer Care) audit questions with objective evidence.",
@@ -304,16 +306,46 @@ SKILL_SPECS: list[dict[str, Any]] = [
         ],
     },
     {
+        "name": "8d-customer-wording-and-audit-shield",
+        "description": "Loyal SQE wording ghostwriter: strips rejection & AI-cliche triggers, reframes systemically, drafts Clock-1 interims & soft-nudges refs. Do not use for SPC math.",
+        "standards_mapped": ["VDA Volume 8D (2018)", "IATF 16949:2016 (10.2.3/10.2.4)", "Strict Customer 8D Portal Standards"],
+        "required_tools": [
+            {"tool": "execute_code", "purpose": "Run wording_audit_shield.py against references/customer_wording_and_rejection_rules.yaml and case_kb_master.json."},
+        ],
+        "optional_tools": [
+            {"tool": "docx-brand-skill", "purpose": "Optional companion skill for formal customer letters or third-party inspection statements."},
+        ],
+        "scripts": ["wording_audit_shield.py"],
+        "refs": ["customer_wording_and_rejection_rules.yaml"],
+        "templates": [],
+        "when_to_use": "Trigger when drafting or polishing Clock-1 interim 8D portal responses, final customer 8D text, third-party inspection replies, or NTF statements to shield the Quality Engineer from SQE wording rejections.",
+        "checklist": [
+            "Scan draft text via `scan_customer_draft(draft_text, case_kb=master, discipline=..., user_provided_refs=...)` for customer SQE rejection triggers (human-error D4, future-tense D3, standalone retraining D5, `'sporadic'`/`'isolated'`, liability admissions) and AI-chatbot filler.",
+            "Preserve QE-supplied document references (`user_provided_refs`, e.g., `'Annex 3'`) without blocking — surface only a friendly `SOFT_NUDGE_UNLINKED_REF` hint; reserve `BLOCKED_UNVERIFIED_CLAIM` strictly for AI-invented references or fabricated metrics.",
+            "Apply honesty-bound systemic reframing (tagging unconfirmed mechanisms `[HYPOTHESIS]`) and use `build_clock1_interim_frame(master)` for urgent Clock-1 interim updates citing real `REJECTED_BY_DATA` ruled-out paths.",
+            "Keep partner feedback 100% free of policing words (`FORBIDDEN`, `ILLEGAL`, `VIOLATION`).",
+        ],
+        "workflow": [
+            "Collect the QE's draft notes (plus any explicit `user_provided_refs`) or active `case_kb_master.json`.",
+            "Run `scan_customer_draft()` (or `build_clock1_interim_frame()` on tight Clock-1 customer SLAs).",
+            "Deliver the clean, audit-ready Engineering English rewrite immediately alongside any `SOFT_NUDGE_UNLINKED_REF` tip.",
+        ],
+        "constraints": [
+            "MUST NEVER invent machine/gauge/CP/FMEA IDs, lower FMEA Action Priority without a real technical measure, or extrapolate short-term capability as long-term validation.",
+            "MUST NEVER block or reprimand the Quality Engineer for citing their own valid external annex/reference (`SOFT_NUDGE_UNLINKED_REF` only).",
+        ],
+    },
+    {
         "name": "8d-vda-aiag-excel-suite",
-        "description": "English VDA/AIAG .xlsx report generator (2-sheet 8D Report + Attachments with proportional PNGs, 3-Legged 5-Why, 6M Ishikawa, Quality Alert) verified via OOXML verify_xlsx().",
+        "description": "Pure 2-sheet English VDA/AIAG .xlsx exporter (8D + >900c Sheet-2 overflow, 5-Why, 6M, Alert) + companion Case_Backup_Handoff.md. Do not use for 5x5 Risk v3.1.",
         "standards_mapped": ["VDA Volume 8D (2018)", "AIAG CQI-20", "OOXML Integrity Standard"],
         "required_tools": [
-            {"tool": "execute_code", "purpose": "Run export_8d_suite.py in /mnt/data to build and OOXML-verify Excel outputs."},
+            {"tool": "execute_code", "purpose": "Run export_8d_suite.py in /mnt/data to build pure 2-sheet Excel reports and companion Case_Backup_Handoff.md."},
         ],
         "optional_tools": [
             {"tool": "ask_user_question", "purpose": "Confirm deliverable format (Excel vs. PPTX/DOCX) when ambiguous."},
         ],
-        "scripts": ["export_8d_suite.py"],
+        "scripts": ["export_8d_suite.py", "case_kb_manager.py"],
         "refs": ["template_registry.json"],
         "templates": [
             "VDA_AIAG_8D_Report_Template_EN.xlsx",
@@ -321,27 +353,27 @@ SKILL_SPECS: list[dict[str, Any]] = [
             "VDA_AIAG_Ishikawa_6M_Template_EN.xlsx",
             "VDA_AIAG_Quality_Alert_Template_EN.xlsx",
         ],
-        "when_to_use": "Trigger when the user requests official 8D, 5-Why, 6M Ishikawa, or Quality Alert `.xlsx` exports.",
+        "when_to_use": "Trigger when the user requests official 8D, 3-Legged 5-Why, 6M Ishikawa, or Quality Alert `.xlsx` exports.",
         "checklist": [
-            "Confirm export language is strictly `'en'` (`export_report(..., lang='en')`).",
-            "Route all structured text to Sheet 1 (`8D Report`) and all visual attachments/plots strictly to Sheet 2 (`Attachments`).",
-            "Verify automatic `[see Attachment A1: ...]` cross-references and proportional non-overlapping PNG scaling.",
-            "Confirm `verify_xlsx()['status'] == 'PACKAGE_CHECK_PASSED'` and zero `#NAME?`/`#REF!`/`#VALUE!` errors.",
+            "Verify Sheet-1 dynamic anchor integrity (`verify_8d_anchor_integrity`), block any `PROPOSED` actions from D6 export, and neutralize formula-injection prefixes (`= + - @ \\t \\r`).",
+            "Route texts `> 900` characters via evidence-preserving `display_value` on Sheet 1 (`8D Report`) + 100% unabridged `OVERFLOW_FULL_TEXT` block on Sheet 2 (`Attachments`), and scale all `< 800 KiB` PNG charts/photos onto Sheet 2 without overlap.",
+            "Keep Sheet 1 & Sheet 2 100% customer-pure (`verify_export_contract()['customer_excel_pure'] == True` and `verify_xlsx()['status'] == 'PACKAGE_CHECK_PASSED'`).",
+            "Automatically emit the separate companion `<case_id>_Case_Backup_Handoff_v01_<sha8>.md` alongside `8d_en` exports for instant session recovery or cross-agent handoff.",
         ],
         "workflow": [
-            "Map active case fields from `/mnt/data/case_kb_master.json` into template keys.",
-            "Call `export_report(template_key, data, out_path, lang='en', attachments=...)` (never overwrite template path).",
-            "Provide the generated `.xlsx` download path along with the `PACKAGE_CHECK_PASSED` verification status.",
+            "Map active case fields from `case_kb_master.json` into template keys (`lang='en'`).",
+            "Call `export_report(template_key, data, out_path, lang='en', attachments=..., case_kb=master, unique_output_name=True)`.",
+            "Verify `verify_export_contract(actual_xlsx_path)` and provide both the customer-pure `.xlsx` download link and the internal `Case_Backup_Handoff.md` file.",
         ],
         "constraints": [
-            "MUST NEVER overlay photos or plots onto Sheet 1 (`8D Report`) or break Sheet 2 formula links.",
-            "MUST NEVER overwrite source templates in `references/templates/` (No-Same-Filename-Overwrite).",
+            "MUST NEVER embed photos, plots, or internal `CASE_STATE_JSON` backup markers inside customer `.xlsx` sheets.",
+            "MUST NEVER overwrite source templates in `references/templates/` or export `PROPOSED` actions as completed D6 items.",
             "MUST NEVER accept non-English export language codes in this open-source suite (`ValueError`).",
         ],
     },
     {
         "name": "automotive-risk-assessment-v3",
-        "description": "4-module Automotive Risk Assessment v3.1 (5x5 matrix without N0 lock, FMEA_ORDINAL_ONLY guard, disjoint containment balance, 95% Wilson cap, PSCR gate) exported to clean .xlsx.",
+        "description": "4-module Automotive Risk Assessment v3.1 (5x5 without N0 lock, FMEA_ORDINAL_ONLY guard, disjoint balance, 95% Wilson cap, PSCR). Do not use for 4-level D0 rating.",
         "standards_mapped": ["ISO 31000", "VDA PSCR", "AIAG-VDA FMEA 2019"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Execute risk_excel_generator_v3_1.py / run_risk_agent.py and verify_xlsx()."},
@@ -380,6 +412,8 @@ def _validate_agentskills_spec(name: str, description: str, body: str) -> None:
         raise ValueError(f"Skill name {name!r} must never contain 'claude' or 'anthropic'")
     if len(description) > 200:
         raise ValueError(f"Skill {name!r} description length {len(description)} exceeds 200-char agentskills.io limit")
+    if "do not use for" not in description.lower():
+        raise ValueError(f"Skill {name!r} description missing 'Do not use for...' exclusion trigger")
     line_count = len(body.splitlines())
     if line_count > 500:
         raise ValueError(f"Skill {name!r} SKILL.md body {line_count} lines exceeds 500-line agentskills.io limit")
@@ -454,8 +488,8 @@ def _render_skill_md(spec: dict[str, Any]) -> str:
 def _render_all_in_one_skill_md() -> str:
     aio_name = "blame-the-process-all-in-one"
     aio_desc = (
-        "All-in-one automotive 8D & Risk Assessment v3.1 skill bundling 100% TOC/file intake, vision, "
-        "statistics, FMEA/8D/VDA 6.3 audits, and verified VDA/AIAG .xlsx exports in /mnt/data."
+        "All-in-one 8D & Risk v3.1 bundle: 100% intake, 4-level escalation, vision, Minitab SPC/MSA, "
+        "RCA, audits, SQE shield & pure .xlsx. Do not use for external web scrapes."
     )
     fm = {
         "name": aio_name,
@@ -468,23 +502,23 @@ def _render_all_in_one_skill_md() -> str:
         "librechat_features_required": FEATURES_CODE,
         "tools_in_context": {
             "required": [
-                {"tool": "execute_code", "purpose": "Run all 17 deterministic Python scripts inside /mnt/data Stateful Conversation Workspace."},
+                {"tool": "execute_code", "purpose": "Run all 22 deterministic Python scripts inside /mnt/data Stateful Conversation Workspace."},
             ],
             "optional": [
                 {"tool": "vision", "purpose": "Analyze uploaded photos, microsections, drawings, schematics, and plots."},
-                {"tool": "calculator", "purpose": "L1 PPM, scrap %, and D3 quick balance arithmetic."},
+                {"tool": "calculator", "purpose": "L1 PPM (denominator > 0), scrap %, and D3 quick balance arithmetic."},
                 {"tool": "wolfram", "purpose": "Anonymized symbolic statistics and physics unit checks."},
-                {"tool": "file_search", "purpose": "Query 20-file KB via references/kb_index.json (never query active uploads)."},
-                {"tool": "web_search", "purpose": "Anonymized lookup of public IATF SIs, CSR updates, or recalls."},
-                {"tool": "ask_user_question", "purpose": "Sparse 1-click Choice Architecture (<= 3 options)."},
-                {"tool": "artifacts", "purpose": "Render interactive Mermaid diagrams, briefings, and scorecards."},
+                {"tool": "file_search", "purpose": "Query flat 24-file KB via references/kb_index.json (never query active uploads)."},
+                {"tool": "web_search", "purpose": "Anonymized lookup of public IATF SIs, CSR updates, or regulatory recalls."},
+                {"tool": "ask_user_question", "purpose": "3-Step Context Understanding Gate and sparse 1-click choices (<= 3 options)."},
+                {"tool": "artifacts", "purpose": "Render interactive Mermaid diagrams, briefings, and scorecards (sharing off by default)."},
             ],
         },
         "standards_mapped": [
             "IATF 16949:2016+SI20",
             "VDA Volume 8D / 4 / 5 / 6.3:2023 / 2 (2026) / 7 QDX / 20 AIQM",
-            "AIAG CQI-20 / CQI-18 / Control Plan 2024 / AIAG-VDA FMEA 2019",
-            "ISO 31000 / VDA PSCR / TISAX / EU AI Act / OWASP LLM 2026",
+            "AIAG CQI-20 / CQI-18 / Control Plan 2024 / AIAG-VDA SPC 2026 / FMEA 2019",
+            "ISO 22514-2 / ISO 31000 / VDA PSCR / TISAX / EU AI Act / OWASP LLM 2026",
         ],
     }
     yaml_block = yaml.safe_dump(fm, sort_keys=False, allow_unicode=False).strip()
@@ -495,13 +529,13 @@ def _render_all_in_one_skill_md() -> str:
         f"## Runtime & Tool Context\n"
         f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}` | **Version:** `{SKILL_VERSION}`\n"
         f"- **LibreChat Compatibility:** Minimum `{MIN_LIBRECHAT_VERSION}` | Recommended `{REC_LIBRECHAT_VERSION}`\n"
-        f"- **Deployment Mode:** Single-slot fallback bundle combining all 10 modular skills (prefer the 10 individual ZIPs for maximum Progressive Disclosure efficiency).\n\n"
+        f"- **Deployment Mode:** Single-slot fallback bundle combining all 11 modular skills and 22 Python engines (prefer the 11 individual ZIPs for maximum Progressive Disclosure efficiency).\n\n"
         f"## Bundled Capabilities\n{skills_list}\n\n"
         f"## Required Execution Checklist\n"
-        f"- [ ] Maintain `/mnt/data/case_kb_master.json` as Single Source of Truth with SHA-256 & 100% TOC/Fidelity/Ledger verification.\n"
-        f"- [ ] Enforce Zero-LLM-Math (`Calculator`, `Wolfram`, `stats_8d.py`, `risk_excel_generator_v3_1.py`).\n"
-        f"- [ ] Enforce 100% English `.xlsx` exports via `verify_xlsx() == PACKAGE_CHECK_PASSED`.\n"
-        f"- [ ] Keep all release, PPA, escalation, and D8 decisions strictly `PENDING_HUMAN_REVIEW`.\n\n"
+        f"- [ ] Maintain `/mnt/data/cases/<case_id>/case_kb_master.json` as Single Source of Truth with SHA-256, 100% TOC/Fidelity/Ledger verification, and separate `Case_Backup_Handoff.md`.\n"
+        f"- [ ] Enforce Zero-LLM-Math (`Calculator`, `Wolfram`, `stats_8d.py`, `spc_minitab_engine.py`, `msa_anova.py`, `risk_excel_generator_v3_1.py`).\n"
+        f"- [ ] Enforce 100% customer-pure 2-sheet English `.xlsx` exports via `verify_export_contract()` and `verify_xlsx() == PACKAGE_CHECK_PASSED`.\n"
+        f"- [ ] Keep all release, PPA, escalation, and D8 decisions strictly `PENDING_HUMAN_REVIEW` / `HUMAN_CONFIRMATION_REQUIRED`.\n\n"
         f"## Hard Constraints\n"
         f"- **MUST** reject operator/human error alone without systemic cause (Process before People).\n"
         f"- **MUST NEVER** query active uploaded files solely through File Search or execute runtime pip installs.\n"
@@ -541,6 +575,9 @@ def build_all() -> None:
     if SKILLS_OUT.exists():
         shutil.rmtree(SKILLS_OUT)
     SKILLS_OUT.mkdir(parents=True, exist_ok=True)
+
+    for stale_zip in SKILLS_BASE.glob("*.zip"):
+        stale_zip.unlink()
 
     (SKILLS_BASE / "SKILL.md").write_text(_render_all_in_one_skill_md(), encoding="utf-8")
 

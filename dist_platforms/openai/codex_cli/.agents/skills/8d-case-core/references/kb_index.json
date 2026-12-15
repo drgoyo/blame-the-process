@@ -1,16 +1,18 @@
 {
-  "schema_version": "2.0",
-  "author": "David Oertel",
+  "schema_version": "2.5",
+  "author": "drgoyo",
   "license": "MIT",
-  "generated_at_utc": "2026-12-15T00:29:00.002590+00:00",
-  "total_documents": 20,
+  "layout": "FLAT_SINGLE_FOLDER_NO_SUBDIRECTORIES",
+  "generated_at_utc": "2026-12-15T21:46:39.579033+00:00",
+  "total_documents": 24,
   "tier_counts": {
-    "TIER_1_OPERATIVE": 14,
+    "TIER_1_OPERATIVE": 18,
     "TIER_2_FULL_STANDARD": 6
   },
   "retrieval_strategy": {
     "primary_rule": "ALWAYS query TIER_1_OPERATIVE documents first using precision_queries before escalating to TIER_2_FULL_STANDARD to prevent RAG dilution in pgvector.",
-    "active_case_files_rule": "NEVER evaluate active case uploads via File Search - always use Code Interpreter (/mnt/data/case_kb_master.json).",
+    "active_case_files_rule": "NEVER evaluate active case uploads via File Search - always use Code Interpreter (/mnt/data/cases/<case_id>/case_kb_master.json).",
+    "upload_rule": "Flat directory (0 subfolders): select all 25 files in 02_file_search_kb/ via multi-select in one upload step.",
     "chunk_size_target": 1500
   },
   "quick_router_by_discipline": {
@@ -18,87 +20,100 @@
       "KB-01",
       "KB-02",
       "KB-04",
-      "KB-14",
       "KB-16",
-      "KB-17",
-      "KB-18"
+      "KB-18",
+      "KB-19",
+      "KB-20",
+      "KB-21"
     ],
     "D0": [
       "KB-01",
       "KB-02",
       "KB-04",
-      "KB-14",
       "KB-16",
-      "KB-17",
-      "KB-18"
+      "KB-18",
+      "KB-19",
+      "KB-20",
+      "KB-21"
     ],
     "D1": [
       "KB-01",
       "KB-02",
       "KB-03",
-      "KB-07"
-    ],
-    "D2": [
-      "KB-01",
-      "KB-03",
-      "KB-05",
-      "KB-07",
-      "KB-09",
-      "KB-14"
+      "KB-09"
     ],
     "D3": [
       "KB-01",
       "KB-02",
       "KB-03",
-      "KB-07",
-      "KB-14",
+      "KB-09",
       "KB-16",
       "KB-17",
-      "KB-18"
-    ],
-    "D4": [
-      "KB-01",
-      "KB-05",
-      "KB-07",
-      "KB-11"
-    ],
-    "D5": [
-      "KB-01",
-      "KB-03",
-      "KB-07",
-      "KB-12",
-      "KB-13"
-    ],
-    "D6": [
-      "KB-01",
-      "KB-03",
-      "KB-07"
-    ],
-    "D7": [
-      "KB-01",
-      "KB-07",
-      "KB-10",
-      "KB-12",
-      "KB-13"
+      "KB-18",
+      "KB-20",
+      "KB-24"
     ],
     "D8": [
       "KB-01",
       "KB-07",
-      "KB-10",
-      "KB-13",
-      "KB-19"
-    ],
-    "Cross-Cutting": [
-      "KB-06",
-      "KB-08",
+      "KB-09",
+      "KB-12",
       "KB-15",
-      "KB-19",
-      "KB-20"
+      "KB-17",
+      "KB-22",
+      "KB-24"
     ],
     "Risk-Assessment": [
+      "KB-01",
+      "KB-02",
       "KB-16",
+      "KB-18",
+      "KB-19",
+      "KB-20",
+      "KB-21"
+    ],
+    "Cross-Cutting": [
+      "KB-01",
+      "KB-08",
+      "KB-10",
       "KB-17",
-      "KB-18"
+      "KB-22",
+      "KB-23",
+      "KB-24"
+    ],
+    "D2": [
+      "KB-03",
+      "KB-05",
+      "KB-06",
+      "KB-09",
+      "KB-11",
+      "KB-16"
+    ],
+    "D4": [
+      "KB-03",
+      "KB-05",
+      "KB-06",
+      "KB-07",
+      "KB-09",
+      "KB-13"
+    ],
+    "D5": [
+      "KB-03",
+      "KB-09",
+      "KB-14",
+      "KB-15"
+    ],
+    "D6": [
+      "KB-03",
+      "KB-06",
+      "KB-07",
+      "KB-09"
+    ],
+    "D7": [
+      "KB-09",
+      "KB-12",
+      "KB-14",
+      "KB-15"
     ]
   },
   "documents": [
@@ -111,43 +126,40 @@
         "IATF 16949:2016 (10.2.3, 10.2.4, 8.7.1.5, SI 20) / ISO 9001:2026",
         "VDA Volume 8D (2018) / VDA Volume 4 / VDA Volume 7 QDX / VDA 6.3:2023",
         "VDA Volume 2 PPA (2026) / VDA Volume 20 AIQM / AIAG-VDA FMEA (2019)",
-        "AIAG Control Plan (2024) / AIAG-VDA SPC (2026) / CQI-20 / CQI-18",
+        "AIAG Control Plan (2024) / AIAG-VDA SPC (2026) / ISO 22514-2 / CQI-20 / CQI-18",
         "ISO 31000 / VDA PSCR / TISAX / EU AI Act / OWASP LLM 2026"
       ],
       "disciplines": [
         "Pre-8D",
         "D0",
         "D1",
-        "D2",
         "D3",
-        "D4",
-        "D5",
-        "D6",
-        "D7",
-        "D8"
+        "D8",
+        "Risk-Assessment",
+        "Cross-Cutting"
       ],
-      "char_count": 5467,
+      "char_count": 5454,
       "chunk_count": 4,
-      "use_when": "Always query first as compact Tier-1 operative reference for Triage, 7 Tools, 10+3 Skills, 2-Sheet 8D, and 2026 standards.",
+      "use_when": "Always query first as compact Tier-1 operative reference for Triage, 3-Step Context Gate, 7 Tools, 11+3 Skills, Pure 2-Sheet Excel, Case Backup Handoff, and SPC 2026.",
       "section_toc": [
-        "Pre-8D Triage, Two-Clocks Rule & 30-Second Resumption",
-        "Mathematical 100% TOC, File Upload & User-Input Context Capture (v1.1.0)",
-        "7 Native LibreChat Tools, 10 Modular Skills & Optional Subagent",
-        "Language Policy & 2-Sheet Standard VDA/AIAG Excel Architecture",
-        "Normative 2026 Anchors, Adaptive L1-L4 & Partner-Not-Police UX"
+        "Pre-8D Triage, 4-Level Escalation Matrix, Two-Clocks Rule & 30s Resumption",
+        "3-Step Context Understanding Gate & 100% Mathematical Intake Coverage",
+        "7 Native Tools, 11 Modular Skills, 3 Companion Hooks & Optional Spec Subagent",
+        "Pure 2-Sheet English Excel, Companion Case Backup Handoff & SQE Wording Shield",
+        "Minitab-Equivalent SPC 2026 / MSA, Causal Status & Partner-Not-Police UX"
       ],
       "precision_queries": [
         "master-compendium",
         "tier-1-operative",
-        "100pct-toc-and-user-ledger",
-        "pre-8d-triage",
+        "context-understanding-gate",
+        "four-level-escalation",
         "two-clocks-rule",
-        "seven-tools-ten-skills"
+        "eleven-skills"
       ]
     },
     {
       "doc_id": "KB-02",
-      "path": "01_core_8d_workflow_and_tools/01_pre8d_triage_and_l1_l4_routing.md",
+      "path": "11_pre8d_triage_and_l1_l4_routing.md",
       "title": "Pre-8D Triage, Two-Clocks Rule & 3-Gate Adaptive L1-L4 Routing",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -159,15 +171,16 @@
         "Pre-8D",
         "D0",
         "D1",
-        "D3"
+        "D3",
+        "Risk-Assessment"
       ],
-      "char_count": 2807,
+      "char_count": 2834,
       "chunk_count": 3,
       "use_when": "Use for Pre-8D container selection (9 options), Two-Clocks Rule, 30s resumption, and L1-L4 routing.",
       "section_toc": [
         "Pre-8D Container Selection & 1:n Defect Splitting",
         "Two-Clocks Rule & 30-Second Async Resumption",
-        "3-Gate Adaptive Tool Escalation (L1 to L4)"
+        "Adaptive L1 to L4 Method Escalation"
       ],
       "precision_queries": [
         "pre-8d-triage",
@@ -179,46 +192,49 @@
     },
     {
       "doc_id": "KB-03",
-      "path": "01_core_8d_workflow_and_tools/02_d0_to_d8_automotive_tool_catalog.md",
+      "path": "12_d0_to_d8_automotive_tool_catalog.md",
       "title": "D0-D8 Automotive Method Catalog & Quality Gate Criteria",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
         "IATF 16949:2016+SI20",
         "VDA Volume 4 (8D)",
         "AIAG CQI-20",
-        "AIAG CQI-18"
+        "AIAG-VDA SPC (2026)",
+        "ISO 22514-2"
       ],
       "disciplines": [
         "D1",
         "D2",
         "D3",
+        "D4",
         "D5",
         "D6"
       ],
-      "char_count": 2999,
+      "char_count": 3096,
       "chunk_count": 3,
-      "use_when": "Use for D0-D8 engineering method selection and gate criteria.",
+      "use_when": "Use for D0-D8 engineering method selection, SPC 2026 calibration, and gate criteria.",
       "section_toc": [
         "D0 to D3: Preparation, Team, Problem Definition & Containment",
-        "D4 to D5: Root Cause Separation & Error-Proofing Selection",
-        "D6 to D8: Quantitative Validation, Systemic Prevention & Closure"
+        "D4: Co-Creation, 14-Distribution Capability Sixpack & SPC 2026 Calibration",
+        "D5 to D8: Error-Proofing, Quantitative Validation, Systemic Prevention & Closure"
       ],
       "precision_queries": [
         "tool-catalog",
         "d0-to-d8",
-        "msa",
-        "c0-sampling",
-        "poka-yoke",
-        "zero-llm-math"
+        "msa-anova",
+        "capability-sixpack",
+        "spc-2026",
+        "poka-yoke"
       ]
     },
     {
       "doc_id": "KB-04",
-      "path": "01_core_8d_workflow_and_tools/03_seven_tool_and_skill_orchestration.md",
-      "title": "7-Tool, 10+3 Skill & Optional Subagent Orchestration Architecture",
+      "path": "13_seven_tool_and_skill_orchestration.md",
+      "title": "7-Tool, 11+3 Skill & Technical Specification Subagent Orchestration",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
         "LibreChat >= v0.8.8 / v0.8.9+",
+        "agentskills.io",
         "IATF 16949:2016",
         "TISAX / OWASP LLM 2026"
       ],
@@ -226,25 +242,25 @@
         "Pre-8D",
         "D0"
       ],
-      "char_count": 3302,
+      "char_count": 3226,
       "chunk_count": 3,
-      "use_when": "Use for routing across 7 native LibreChat tools, 10 own skills, 3 companion skills, and optional Internal Spec RAG.",
+      "use_when": "Use for routing across 7 native tools, 11 modular skills, 3 companion hooks, and optional spec-research-subagent.",
       "section_toc": [
-        "7 Native LibreChat Tools & Capabilities (Role Purity)",
-        "10 Modular Skills + 3 Companion Skills + Optional Internal Spec RAG",
-        "Anti-Dilution RAG Retrieval Strategy (Tier-1 Before Tier-2)"
+        "7 Native Tools & Capabilities (Role Purity & Sandbox Hygiene)",
+        "11 Modular Skills, 3 Companion Hooks & Optional Spec Research Subagent",
+        "Anti-Dilution Flat RAG Retrieval Strategy (Tier-1 Before Tier-2)"
       ],
       "precision_queries": [
         "seven-tool-matrix",
-        "ten-skills",
-        "companion-skills",
-        "internal-spec-rag",
-        "rag-tier-strategy"
+        "eleven-skills",
+        "spec-research-subagent",
+        "rag-tier-strategy",
+        "agentskills-io"
       ]
     },
     {
       "doc_id": "KB-05",
-      "path": "01_core_8d_workflow_and_tools/04_ishikawa_5why_mermaid_and_vision_playbook.md",
+      "path": "14_ishikawa_5why_mermaid_and_vision_playbook.md",
       "title": "D4 Ishikawa 6M, 3-Legged 5-Why, Mermaid & Multimodal Vision Playbook",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -257,12 +273,12 @@
         "D2",
         "D4"
       ],
-      "char_count": 2737,
+      "char_count": 2619,
       "chunk_count": 2,
-      "use_when": "Use for D4 6M Ishikawa, 3-Legged 5-Why reverse check, KT Is/Is-Not, Mermaid rules, and Multimodal Vision guardrails.",
+      "use_when": "Use for D4 6M Ishikawa, 3-Legged 5-Why reverse logic, local Matplotlib Fishbone PNG fallback, and Multimodal Vision guardrails.",
       "section_toc": [
         "6M Evidence Governance, KT IS/IS-NOT & Reverse Logic",
-        "Mermaid Diagram Rules (Safe Syntax & 44-Char Labels)",
+        "Mermaid Syntax Safety & Local Matplotlib Fishbone Fallback",
         "Multimodal Vision Inspector Guardrails (Observation vs. Hypothesis)"
       ],
       "precision_queries": [
@@ -275,7 +291,72 @@
     },
     {
       "doc_id": "KB-06",
-      "path": "02_vda_aiag_iatf_standards/01_iatf_16949_and_iso_9001_problem_solving.md",
+      "path": "15_capability_sixpack_and_msa_guide.md",
+      "title": "Minitab-Equivalent Capability Sixpack, 14-Distribution ID & Crossed Gage R&R Guide",
+      "tier": "TIER_1_OPERATIVE",
+      "standards": [
+        "AIAG-VDA SPC (July 2026)",
+        "ISO 22514-2",
+        "ISO 22514-7 / VDA Volume 5",
+        "AIAG MSA 4th Ed."
+      ],
+      "disciplines": [
+        "D2",
+        "D4",
+        "D6"
+      ],
+      "char_count": 3294,
+      "chunk_count": 3,
+      "use_when": "Use for Minitab-equivalent 14-distribution ID, 3P boundary guard, Rule-1 anti-alert-fatigue default, 2026 SPC (.G/.Z & Cwk), and Crossed ANOVA Gage R&R.",
+      "section_toc": [
+        "Exact Sigma Estimators, 14-Distribution MLE ID & 3P Boundary Guard",
+        "Anti-Alert-Fatigue Special Causes & 2026 Harmonized SPC Reading (.G / .Z / Cwk)",
+        "Crossed 2-Way ANOVA Gage R&R, VDA 5 & Anti-Trap Interpretation"
+      ],
+      "precision_queries": [
+        "capability-sixpack",
+        "distribution-id",
+        "nelson-rules",
+        "spc-2026",
+        "gage-rr-anova",
+        "cwk"
+      ]
+    },
+    {
+      "doc_id": "KB-07",
+      "path": "16_causal_evidence_status_and_excel_projection_guide.md",
+      "title": "Causal Evidence Statuses, Fishbone Check Logic, Pure 2-Sheet Excel & Case Backup Handoff",
+      "tier": "TIER_1_OPERATIVE",
+      "standards": [
+        "VDA Volume 8D (2018)",
+        "IATF 16949:2016 (10.2.3)",
+        "AIAG CQI-20"
+      ],
+      "disciplines": [
+        "D4",
+        "D6",
+        "D8"
+      ],
+      "char_count": 2898,
+      "chunk_count": 3,
+      "use_when": "Use for claim_type, CONFIRMED_BY_TEST vs. VERIFIED (?), D6 PROPOSED lock, >900-char Excel Sheet-2 overflow, and separate Case_Backup_Handoff.md.",
+      "section_toc": [
+        "Separation of Observation, Source Statement, Hypothesis & Empirical Proof",
+        "Action Status Gates, Fishbone Y/N/? Mapping & Verbal Test Partner Bridge",
+        "Pure 2-Sheet English Excel Projection & Separate Case_Backup_Handoff.md"
+      ],
+      "precision_queries": [
+        "causal-evidence-status",
+        "claim-type",
+        "confirmed-by-test",
+        "rejected-by-data",
+        "overflow-900-chars",
+        "case-backup-handoff"
+      ]
+    },
+    {
+      "doc_id": "KB-08",
+      "path": "21_iatf_16949_and_iso_9001_problem_solving.md",
       "title": "IATF 16949:2016 (+ SI 20) & ISO 9001 Problem-Solving Requirements",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
@@ -285,9 +366,9 @@
       "disciplines": [
         "Cross-Cutting"
       ],
-      "char_count": 1682,
+      "char_count": 1650,
       "chunk_count": 2,
-      "use_when": "TIER_2_FULL_STANDARD: Reference summary for IATF 16949:2016 (+ SI 20) & ISO 9001 Problem-Solving Requirements.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for IATF 16949:2016 (+ SI 20) & ISO 9001 Problem-Solving Requirements.",
       "section_toc": [
         "Clause 10.2.3 Problem Solving & SI 20 Enforcement",
         "Clause 10.2.4 Error-Proofing & Clause 8.7.1.5 Control of Reworked Product"
@@ -301,9 +382,9 @@
       ]
     },
     {
-      "doc_id": "KB-07",
-      "path": "02_vda_aiag_iatf_standards/02_vda_volume_8d_and_self_assessment_criteria.md",
-      "title": "VDA Volume 8D Self-Assessment Criteria & 21 SQE Rejection Triggers",
+      "doc_id": "KB-09",
+      "path": "22_vda_volume_8d_and_self_assessment_criteria.md",
+      "title": "VDA Volume 8D Self-Assessment Criteria & 21+ SQE Rejection Triggers",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
         "VDA Volume 8D (2018) Self-Assessment",
@@ -319,13 +400,13 @@
         "D7",
         "D8"
       ],
-      "char_count": 3301,
+      "char_count": 3282,
       "chunk_count": 3,
-      "use_when": "Use for VDA Volume 8D 12-column Basic OK/NOK + Excellence % scoring and 21 OEM SQE rejection triggers.",
+      "use_when": "Use for VDA Volume 8D 12-column Basic OK/NOK + Excellence % scoring and 21+ Customer SQE rejection triggers.",
       "section_toc": [
         "Two-Stage Assessment Methodology Across 12 Columns",
-        "SQE Rejection Triggers 1-10 (General Through D4)",
-        "SQE Rejection Triggers 11-21 (Systemic D4 Through Compliance)"
+        "Customer SQE Rejection Triggers 1-10 (General Through D4)",
+        "Customer SQE Rejection Triggers 11-21 (Systemic D4 Through Compliance)"
       ],
       "precision_queries": [
         "vda-8d-2018",
@@ -336,26 +417,26 @@
       ]
     },
     {
-      "doc_id": "KB-08",
-      "path": "02_vda_aiag_iatf_standards/03_vda_complaint_process_and_qdx_summary.md",
+      "doc_id": "KB-10",
+      "path": "23_vda_complaint_process_and_qdx_summary.md",
       "title": "VDA Standardized Complaint Process & VDA Volume 7 QDX Operational Summary",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
-        "VDA Standardized Complaint Process (Blue)",
+        "VDA Standardized Complaint Process",
         "VDA Volume 7 QDX"
       ],
       "disciplines": [
         "Cross-Cutting"
       ],
-      "char_count": 1744,
+      "char_count": 1783,
       "chunk_count": 2,
-      "use_when": "TIER_2_FULL_STANDARD: Reference summary for VDA Standardized Complaint Process & VDA Volume 7 QDX Operational Summary.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for VDA Standardized Complaint Process & VDA Volume 7 QDX Operational Summary.",
       "section_toc": [
         "Standardized Triage & Communication Interfaces",
         "VDA Volume 7 QDX Data Exchange & 1:n Defect Splitting"
       ],
       "precision_queries": [
-        "vda-blue",
+        "vda-complaint-process",
         "vda-7-qdx",
         "1-to-n-split",
         "standardized-process",
@@ -363,8 +444,8 @@
       ]
     },
     {
-      "doc_id": "KB-09",
-      "path": "02_vda_aiag_iatf_standards/04_vda_field_failure_analysis_and_ntf.md",
+      "doc_id": "KB-11",
+      "path": "24_vda_field_failure_analysis_and_ntf.md",
       "title": "VDA Field Failure Analysis & No-Trouble-Found (NTF) Governance",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
@@ -374,9 +455,9 @@
       "disciplines": [
         "D2"
       ],
-      "char_count": 1608,
+      "char_count": 1617,
       "chunk_count": 2,
-      "use_when": "TIER_2_FULL_STANDARD: Reference summary for VDA Field Failure Analysis & No-Trouble-Found (NTF) Governance.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for VDA Field Failure Analysis & No-Trouble-Found (NTF) Governance.",
       "section_toc": [
         "Structured Field Return Triage & Non-Destructive Preservation",
         "No-Trouble-Found (NTF) Verification Rules"
@@ -390,8 +471,8 @@
       ]
     },
     {
-      "doc_id": "KB-10",
-      "path": "02_vda_aiag_iatf_standards/05_vda_lessons_learned_and_read_across.md",
+      "doc_id": "KB-12",
+      "path": "25_vda_lessons_learned_and_read_across.md",
       "title": "VDA Lessons Learned & Horizontal Read-Across (Yokoten) Protocol",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
@@ -402,9 +483,9 @@
         "D7",
         "D8"
       ],
-      "char_count": 1474,
+      "char_count": 1486,
       "chunk_count": 2,
-      "use_when": "TIER_2_FULL_STANDARD: Reference summary for VDA Lessons Learned & Horizontal Read-Across (Yokoten) Protocol.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for VDA Lessons Learned & Horizontal Read-Across (Yokoten) Protocol.",
       "section_toc": [
         "Embedding Lessons Learned Into Engineering Standards",
         "Horizontal Read-Across (Yokoten) Verification Checklist"
@@ -418,8 +499,8 @@
       ]
     },
     {
-      "doc_id": "KB-11",
-      "path": "02_vda_aiag_iatf_standards/06_aiag_cqi_20_effective_problem_solving_guide.md",
+      "doc_id": "KB-13",
+      "path": "26_aiag_cqi_20_effective_problem_solving_guide.md",
       "title": "AIAG CQI-20 Effective Problem Solving Operational Guide",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
@@ -429,9 +510,9 @@
       "disciplines": [
         "D4"
       ],
-      "char_count": 1476,
+      "char_count": 1532,
       "chunk_count": 2,
-      "use_when": "TIER_2_FULL_STANDARD: Reference summary for AIAG CQI-20 Effective Problem Solving Operational Guide.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for AIAG CQI-20 Effective Problem Solving Operational Guide.",
       "section_toc": [
         "Fact-Driven Problem Isolation & Data Integrity",
         "Switch-On / Switch-Off Causation Proof & Escape Thinking"
@@ -445,8 +526,8 @@
       ]
     },
     {
-      "doc_id": "KB-12",
-      "path": "02_vda_aiag_iatf_standards/07_aiag_cqi_18_error_proofing_guide.md",
+      "doc_id": "KB-14",
+      "path": "27_aiag_cqi_18_error_proofing_guide.md",
       "title": "AIAG CQI-18 Error-Proofing Hierarchy, Red-Rabbit Testing & Bypass Controls",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -457,7 +538,7 @@
         "D5",
         "D7"
       ],
-      "char_count": 1858,
+      "char_count": 1876,
       "chunk_count": 2,
       "use_when": "Use for D5 3-level Poka-Yoke hierarchy, Red-Rabbit challenge parts, and bypass controls.",
       "section_toc": [
@@ -473,8 +554,8 @@
       ]
     },
     {
-      "doc_id": "KB-13",
-      "path": "02_vda_aiag_iatf_standards/08_vda_6_3_p6_p7_and_core_tools_2024_2026.md",
+      "doc_id": "KB-15",
+      "path": "28_vda_6_3_p6_p7_and_core_tools_2024_2026.md",
       "title": "VDA 6.3:2023 (P6/P7) Process Audit & Core Tools (2019-2026)",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -489,7 +570,7 @@
         "D7",
         "D8"
       ],
-      "char_count": 1974,
+      "char_count": 1895,
       "chunk_count": 2,
       "use_when": "Use for VDA 6.3:2023 P6/P7 scoring + (*) downgrade rules, AIAG-VDA AP H/M/L, Control Plan 2024, and VDA 2 PPA 2026.",
       "section_toc": [
@@ -506,12 +587,12 @@
       ]
     },
     {
-      "doc_id": "KB-14",
-      "path": "03_oem_csr_and_compliance/01_oem_csr_timelines_and_escalation_triggers.md",
-      "title": "OEM Customer-Specific Deadlines, Escalation Programs & Clock 1 Rules",
+      "doc_id": "KB-16",
+      "path": "41_customer_csr_timelines_and_escalation_triggers.md",
+      "title": "Automotive Customer Portal Deadlines, Escalation Thresholds & Clock-1 Governance",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
-        "OEM Customer-Specific Requirements (CSR)",
+        "Automotive OEM Customer-Specific Requirements (CSR)",
         "IATF 16949 SI 20",
         "VDA PSCR"
       ],
@@ -519,17 +600,18 @@
         "Pre-8D",
         "D0",
         "D2",
-        "D3"
+        "D3",
+        "Risk-Assessment"
       ],
-      "char_count": 1899,
+      "char_count": 1974,
       "chunk_count": 2,
-      "use_when": "Use for OEM portal SLAs, escalation thresholds, TISAX VDA ISA, EU AI Act, and OWASP LLM 2026 legal neutrality.",
+      "use_when": "Use for generic customer portal SLAs, Zero-km vs. Field profiles, and Clock-1 interim submission governance.",
       "section_toc": [
-        "Representative OEM 8D Portal Timelines (Clock 1 SLA)",
-        "Escalation Triggers & Program Thresholds (L0 to L3)"
+        "Representative Automotive Customer 8D Portal Timelines (Clock 1 SLA)",
+        "Clock-1 Interim Submission Rules & Escalation Coupling"
       ],
       "precision_queries": [
-        "oem-csr",
+        "customer-csr",
         "deadlines",
         "escalation-triggers",
         "clock-1",
@@ -537,8 +619,8 @@
       ]
     },
     {
-      "doc_id": "KB-15",
-      "path": "03_oem_csr_and_compliance/02_tisax_vda20_eu_ai_act_and_legal_wording.md",
+      "doc_id": "KB-17",
+      "path": "42_tisax_vda20_eu_ai_act_and_legal_wording.md",
       "title": "TISAX, VDA Volume 20 AIQM, EU AI Act & Legal Neutrality Governance",
       "tier": "TIER_2_FULL_STANDARD",
       "standards": [
@@ -548,13 +630,15 @@
         "OWASP LLM Top 10 2026"
       ],
       "disciplines": [
+        "D3",
+        "D8",
         "Cross-Cutting"
       ],
-      "char_count": 1943,
+      "char_count": 2001,
       "chunk_count": 2,
-      "use_when": "Use for OEM portal SLAs, escalation thresholds, TISAX VDA ISA, EU AI Act, and OWASP LLM 2026 legal neutrality.",
+      "use_when": "TIER_2_FULL_STANDARD: Clean-room operational reference summary for TISAX, VDA Volume 20 AIQM, EU AI Act & Legal Neutrality Governance.",
       "section_toc": [
-        "TISAX Confidentiality & External Tool Anonymization",
+        "TISAX Confidentiality, Payload Minimization & Default-Off Artifact Sharing",
         "VDA Volume 20 AIQM, EU AI Act, Works Council & OWASP LLM 2026"
       ],
       "precision_queries": [
@@ -566,8 +650,8 @@
       ]
     },
     {
-      "doc_id": "KB-16",
-      "path": "04_risk_assessment_and_safety/01_automotive_risk_assessment_methodology.md",
+      "doc_id": "KB-18",
+      "path": "51_automotive_risk_assessment_methodology.md",
       "title": "4-Module Automotive Risk Assessment Methodology (ISO 31000 & VDA PSCR)",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -581,7 +665,7 @@
         "D3",
         "Risk-Assessment"
       ],
-      "char_count": 2010,
+      "char_count": 2051,
       "chunk_count": 2,
       "use_when": "Use for 4-module Risk Assessment v3.1, 5x5 scales, Wilson 95% lower bound, quantity separation, and PSCR triggers.",
       "section_toc": [
@@ -597,8 +681,8 @@
       ]
     },
     {
-      "doc_id": "KB-17",
-      "path": "04_risk_assessment_and_safety/02_severity_probability_scales_and_pscr_triggers.md",
+      "doc_id": "KB-19",
+      "path": "52_severity_probability_scales_and_pscr_triggers.md",
       "title": "Qualitative 5x5 Severity/Probability Scales & PSCR Escalation Triggers",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -609,10 +693,9 @@
       "disciplines": [
         "Pre-8D",
         "D0",
-        "D3",
         "Risk-Assessment"
       ],
-      "char_count": 1713,
+      "char_count": 1738,
       "chunk_count": 2,
       "use_when": "Use for 4-module Risk Assessment v3.1, 5x5 scales, Wilson 95% lower bound, quantity separation, and PSCR triggers.",
       "section_toc": [
@@ -628,8 +711,8 @@
       ]
     },
     {
-      "doc_id": "KB-18",
-      "path": "04_risk_assessment_and_safety/03_risk_assessment_operational_rules.md",
+      "doc_id": "KB-20",
+      "path": "53_risk_assessment_operational_rules.md",
       "title": "Risk Assessment Quantity Separation, Spreadsheet Integrity & CLI Operations",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -642,7 +725,7 @@
         "D3",
         "Risk-Assessment"
       ],
-      "char_count": 1583,
+      "char_count": 1602,
       "chunk_count": 2,
       "use_when": "Use for 4-module Risk Assessment v3.1, 5x5 scales, Wilson 95% lower bound, quantity separation, and PSCR triggers.",
       "section_toc": [
@@ -657,8 +740,40 @@
       ]
     },
     {
-      "doc_id": "KB-19",
-      "path": "05_ux_and_coaching_patterns/01_partner_ux_and_psychological_safety.md",
+      "doc_id": "KB-21",
+      "path": "54_four_level_complaint_escalation_matrix.md",
+      "title": "4-Level Automotive Complaint Escalation Matrix (Level 0-4) & Notification Protocol",
+      "tier": "TIER_1_OPERATIVE",
+      "standards": [
+        "Automotive 4-Level Complaint Escalation Matrix",
+        "VDA PSCR",
+        "IATF 16949:2016 (10.2.3)"
+      ],
+      "disciplines": [
+        "Pre-8D",
+        "D0",
+        "Risk-Assessment"
+      ],
+      "char_count": 3905,
+      "chunk_count": 3,
+      "use_when": "Use for deterministic 4-Level Complaint Escalation (Severity 1-4 x Internal A&B 1-3 -> Level 0-4), PSCR trigger, and 9-field Level >= 3 email draft.",
+      "section_toc": [
+        "Step 1: Customer-Side Severity Evaluation (Severity 1-4)",
+        "Step 2 & Step 3: Internal Plant Quality A & B (1-3) and End-Rating Matrices (Level 0-4)",
+        "Step 4: Functional Information Matrix (Level 0-4), PSCR Trigger & 9-Field Email Draft"
+      ],
+      "precision_queries": [
+        "escalation-level-0-to-4",
+        "customer-perception",
+        "effect-of-failure",
+        "occurrence-detection-ab",
+        "escalation-email-draft",
+        "pscr"
+      ]
+    },
+    {
+      "doc_id": "KB-22",
+      "path": "61_partner_ux_and_psychological_safety.md",
       "title": "Partner-Not-Police UX, Psychological Safety & 3-Step Turn Rhythm",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -670,12 +785,12 @@
         "D8",
         "Cross-Cutting"
       ],
-      "char_count": 1930,
+      "char_count": 2169,
       "chunk_count": 2,
-      "use_when": "Use for Partner-not-Police UX, Draft-First, Concession Threshold, and Anti-Sycophancy coaching dialogues.",
+      "use_when": "Use for Partner-not-Police UX, Anti-Tone-Bleed contrast anchors, Draft-First, and Evidence-Driven Anti-Sycophancy.",
       "section_toc": [
-        "Five Human-Centered Design Principles for Shopfloor Adoption",
-        "3-Step Turn Rhythm & Choice Architecture"
+        "Six Human-Centered Design Invariants for Shopfloor Adoption",
+        "Anti-Tone-Bleed Contrast Anchors"
       ],
       "precision_queries": [
         "partner-ux",
@@ -686,8 +801,8 @@
       ]
     },
     {
-      "doc_id": "KB-20",
-      "path": "05_ux_and_coaching_patterns/02_anti_sycophancy_and_coaching_dialogues.md",
+      "doc_id": "KB-23",
+      "path": "62_anti_sycophancy_and_coaching_dialogues.md",
       "title": "Constructive Anti-Sycophancy, Concession Threshold & Coaching Patterns",
       "tier": "TIER_1_OPERATIVE",
       "standards": [
@@ -698,12 +813,12 @@
       "disciplines": [
         "Cross-Cutting"
       ],
-      "char_count": 1938,
+      "char_count": 1806,
       "chunk_count": 2,
-      "use_when": "Use for Partner-not-Police UX, Draft-First, Concession Threshold, and Anti-Sycophancy coaching dialogues.",
+      "use_when": "Use for Partner-not-Police UX, Anti-Tone-Bleed contrast anchors, Draft-First, and Evidence-Driven Anti-Sycophancy.",
       "section_toc": [
         "Defeating the Four AI Failure Modes in 8D Reporting",
-        "4 Objective Hard Stops, Concession Threshold & Two-Step De-Anchoring"
+        "Action-Specific Gates, Concession Threshold & Paired Escape Routes"
       ],
       "precision_queries": [
         "anti-sycophancy",
@@ -711,6 +826,38 @@
         "hard-stops",
         "two-step-deanchoring",
         "coaching"
+      ]
+    },
+    {
+      "doc_id": "KB-24",
+      "path": "63_customer_sqe_wording_and_rejection_triggers.md",
+      "title": "Customer SQE Wording Shield, Rejection Triggers & Anti-AI Engineering Style Guide",
+      "tier": "TIER_1_OPERATIVE",
+      "standards": [
+        "VDA Volume 8D (2018)",
+        "IATF 16949:2016 (10.2.3, 10.2.4)",
+        "Strict Customer 8D Portal Standards"
+      ],
+      "disciplines": [
+        "D3",
+        "D8",
+        "Cross-Cutting"
+      ],
+      "char_count": 3243,
+      "chunk_count": 3,
+      "use_when": "Use for Customer SQE Wording Shield, rejection-trigger & Anti-AI prose scan, honesty-bound Systemic Reframing, and SOFT_NUDGE_UNLINKED_REF.",
+      "section_toc": [
+        "Loyal Ghostwriter Role, Integrity Boundary & Zero False-Positive Blocks",
+        "Customer SQE Rejection Triggers & Anti-AI Prose Hygiene",
+        "Honesty-Bound Systemic Reframing & Clock-1 Interim Template"
+      ],
+      "precision_queries": [
+        "customer-sqe-wording",
+        "rejection-triggers",
+        "clock-1-interim",
+        "systemic-reframing",
+        "anti-ai-style",
+        "soft-nudge"
       ]
     }
   ]

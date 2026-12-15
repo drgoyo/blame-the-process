@@ -1,11 +1,12 @@
-# Quick Reference - `8d-vda-aiag-excel-suite` (v1.2.0)
+# Quick Reference - `8d-vda-aiag-excel-suite` (v1.5.0)
 
-- **Author:** `David Oertel` | **License:** `MIT` | **Standard:** `agentskills.io`
+- **Author:** `drgoyo` | **License:** `MIT` | **Standard:** `agentskills.io`
 - **Normative Scope:** VDA Volume 8D (2018), AIAG CQI-20, OOXML Integrity Standard
-- **Summary:** English VDA/AIAG .xlsx report generator (2-sheet 8D Report + Attachments with proportional PNGs, 3-Legged 5-Why, 6M Ishikawa, Quality Alert) verified via OOXML verify_xlsx().
+- **Summary:** Pure 2-sheet English VDA/AIAG .xlsx exporter (8D + >900c Sheet-2 overflow, 5-Why, 6M, Alert) + companion Case_Backup_Handoff.md. Do not use for 5x5 Risk v3.1.
 
 ## Bundled Scripts
 - `scripts/export_8d_suite.py`
+- `scripts/case_kb_manager.py`
 
 ## Bundled References & Templates
 - `references/quick_reference.md`

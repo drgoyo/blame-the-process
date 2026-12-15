@@ -1,10 +1,11 @@
 {
-  "schema_version": "1.2",
-  "release_version": "1.2.0",
+  "schema_version": "1.5",
+  "release_version": "1.5.0",
+  "prompt_version": "3.5.0",
   "deck_id": "blame_the_process_management_deck_en",
-  "title": "Blame the Process — Automotive 8D & Risk Assistant (v1.2.0 Multi-Platform)",
+  "title": "Blame the Process — Automotive 8D & Risk Assistant (v1.5.0 Multi-Platform)",
   "subtitle": "Neuro-Symbolic VDA / AIAG / IATF 16949 Problem-Solving Architecture Built on agentskills.io Across LibreChat, Gemini, OpenAI, Claude & Open WebUI",
-  "author": "David Oertel",
+  "author": "drgoyo",
   "license": "MIT",
   "target_audience": "VP Quality, Plant Management, Quality Engineering Leads, Enterprise AI / Platform Owners",
   "target_platform": "agentskills.io Multi-Platform: LibreChat >= v0.8.8, Google Gemini Skills/CLI/Antigravity, OpenAI Plugins/Projects/Codex, Anthropic Claude Skills/Projects/Code, Open WebUI >= v0.12.0",
@@ -23,15 +24,16 @@
     }
   },
   "verified_system_metrics": {
-    "system_prompt_xml_tokens_o200k": 2121,
-    "system_prompt_body_tokens_o200k": 2188,
-    "knowledge_base_markdown_files": 20,
-    "knowledge_base_max_section_chars": 1093,
-    "modular_agentskills_io_skills": 10,
+    "system_prompt_body_tokens_o200k": 2795,
+    "system_prompt_token_ceiling_o200k": 2800,
+    "knowledge_base_markdown_files": 24,
+    "knowledge_base_subdirectories": 0,
+    "knowledge_base_max_section_chars": 1496,
+    "modular_agentskills_io_skills": 11,
     "orchestrator_skill": 1,
-    "max_skill_description_chars": 179,
+    "max_skill_description_chars": 165,
     "supported_platforms": ["LibreChat", "Google Gemini", "OpenAI", "Anthropic Claude", "Open WebUI"],
-    "python_engine_modules": 17,
+    "python_engine_modules": 22,
     "vda_aiag_excel_templates": 5,
     "native_librechat_tools": 7,
     "optional_companion_skills": 3,
@@ -42,16 +44,16 @@
     {
       "slide_number": 1,
       "layout": "title_hero",
-      "title": "Blame the Process v1.2.0: Multi-Platform Automotive 8D & Risk Assistant",
+      "title": "Blame the Process v1.5.0: Multi-Platform Automotive 8D & Risk Assistant",
       "subtitle": "Audit-Proof Engineering Rigor Across 5 AI Ecosystems Without Vendor Lock-In or Blame Culture",
       "key_message": "Built once on the open agentskills.io (SKILL.md) standard and compiled deterministically for LibreChat, Google Gemini Skills, OpenAI Plugins/Projects/Codex, Anthropic Claude Skills/Code, and Open WebUI v0.12+.",
       "visual_spec": {
         "diagram_type": "HeroKPIBanner",
         "cards": [
           {"label": "Supported Ecosystems", "value": "5 Platforms (agentskills.io)"},
-          {"label": "Modular Quality Skills", "value": "10 Specialist + 1 Orchestrator"},
-          {"label": "100% Context Proof", "value": "TOC + Numeric Invariance + Ledger"},
-          {"label": "Deterministic Python Modules", "value": "17 Scripts (Zero-LLM-Math)"}
+          {"label": "Modular Quality Skills", "value": "11 Specialist + 1 Orchestrator"},
+          {"label": "Minitab-Equivalent SPC/MSA", "value": "14-Dist Sixpack + Crossed GRR"},
+          {"label": "Deterministic Python Modules", "value": "22 Scripts (Zero-LLM-Math)"}
         ]
       }
     },
@@ -62,15 +64,15 @@
       "subtitle": "Empirical LLM Failure Modes vs. Shopfloor Quality Realities",
       "left_column_pain_points": [
         "~46% Sycophancy Flip Rate: Models cave in to urgency pressure or accept 'operator error' and 'retraining' shortcuts.",
-        "Silent File Truncation & Ghost Pages: Standard RAG drops hidden Excel sheets, PDF offset pages, and unindexed numbers.",
-        "Mental-Math Hallucination: LLMs miscalculate PPM, Cpk, Gage R&R, and c=0 Binomial sample sizes.",
+        "Silent File Truncation & Container Resets: Standard RAG drops hidden Excel sheets, PDF offset pages, and active session context.",
+        "Mental-Math & SPC Alert Fatigue: LLMs miscalculate PPM, Cpk, Gage R&R, and c=0 plans or flood engineers with noisy control-chart alarms.",
         "Policing Bot Friction: Interrogation checklists and worker blame erode shopfloor psychological safety."
       ],
       "right_column_solution": [
-        "Constructive Anti-Sycophancy: Hard Stops with Explainable Friction + 2 immediate engineering alternatives.",
-        "Mathematical 100% Context Engine (v1.1+): Two-Pass Nav-Maps, PDF Ghost-Page sync, 100% numeric multiset invariance, and User-Input Ledger.",
-        "Neuro-Symbolic Zero-LLM-Math: Offloads every number to Calculator, anonymized Wolfram, and 17 offline Python scripts.",
-        "Partner-Not-Police UX: Instant 80% working drafts, [DATA MISSING] honesty, Two-Clocks Rule, zero employee profiling."
+        "Action-Specific Gates + Escape Routes: Block only unsupported claims while offering 2 immediate compliant engineering drafts.",
+        "100% Context Engine + Case_Backup_Handoff.md: Two-Pass Nav-Maps, 100% numeric invariance, 3-Step Context Mirror, and lossless cross-agent backup rehydration.",
+        "Minitab-Equivalent SPC 2026 & MSA: 14-distribution MLE ID + 3P boundary guard, Rule-1 anti-alert-fatigue default, 2026 .G/.Z/Cwk view, and Crossed ANOVA Gage R&R.",
+        "Partner-Not-Police UX & SQE Wording Shield: Instant 80% drafts, [MISSING INPUT] honesty, SOFT_NUDGE_UNLINKED_REF, zero policing tone, zero employee profiling."
       ],
       "visual_spec": {
         "diagram_type": "BeforeAfterComparisonTable",
@@ -83,14 +85,14 @@
       "title": "Single agentskills.io Source -> 5 Verified Platform Distributions",
       "subtitle": "Zero Business-Logic Duplication Across Web Apps, Self-Hosted Stacks & Coding CLIs",
       "key_points": [
-        "Single Canonical Core: 10 specialist SKILL.md skills (all descriptions <= 179 chars <= 200) + 17 Python engines + 5 VDA/AIAG .xlsx templates.",
-        "LibreChat >= v0.8.8 & Open WebUI >= v0.12.0: Self-hosted Stateful Code Interpreter, pgvector/Knowledge RAG, and Python Tool bridge.",
+        "Single Canonical Core: 11 specialist SKILL.md skills (all descriptions <= 165 chars <= 200 with 'Do not use for...') + 22 Python engines + 5 VDA/AIAG .xlsx templates.",
+        "LibreChat >= v0.8.8 & Open WebUI >= v0.12.0: Self-hosted Stateful Code Interpreter, flat 24-file pgvector/Knowledge RAG (0 subfolders), and Python Tool bridge.",
         "Gemini Skills, ChatGPT Plugins/Projects & Claude Custom Skills: Ready-to-upload ZIP bundles + ChatGPT Project Code Interpreter toolkit.",
         "Coding Agents (Google Antigravity, Gemini CLI, OpenAI Codex CLI, Claude Code): Drop-in .agents/skills/ and .claude/skills/ workspaces."
       ],
       "visual_spec": {
         "diagram_type": "LayeredSystemDiagram",
-        "layers": ["Engineer UI (Any Language)", "5 Platform Adapters (LibreChat | Gemini | OpenAI | Claude | Open WebUI)", "agentskills.io SKILL.md Progressive Disclosure", "17 Offline Python Engines", "20-Doc Clean-Room KB & 5 Standard .xlsx Templates"]
+        "layers": ["Engineer UI (Any Language)", "5 Platform Adapters (LibreChat | Gemini | OpenAI | Claude | Open WebUI)", "agentskills.io SKILL.md Progressive Disclosure", "22 Offline Python Engines", "Flat 24-Doc Clean-Room KB & 5 Standard .xlsx Templates"]
       }
     },
     {
@@ -99,11 +101,11 @@
       "title": "Zero-LLM-Math: Deterministic Routing Across 7 Native Capabilities",
       "subtitle": "Right-Sizing Tool Latency, Privacy, and Mathematical Precision",
       "table_rows": [
-        {"tool": "Calculator", "tier": "L1 Instant", "scope": "PPM, scrap %, D3 quick balance, SLA day deltas", "guardrail": "Never parse files or complex stats"},
+        {"tool": "Calculator", "tier": "L1 Instant", "scope": "PPM (denominator > 0), scrap %, D3 quick balance, SLA day deltas", "guardrail": "Never parse files or complex stats"},
         {"tool": "Wolfram", "tier": "L2-L3 Symbolic", "scope": "c=0 checks, Weibull, physics/material unit conversions", "guardrail": "Strict TISAX anonymization"},
-        {"tool": "Code Interpreter", "tier": "L2-L4 Offline", "scope": "100% TOC/Fidelity/Ledger intake, stats_8d, audit, Excel, Risk v3.1", "guardrail": "No runtime pip install; no overwrites"},
-        {"tool": "File Search", "tier": "L1-L4 RAG", "scope": "20 curated VDA/AIAG/IATF/CSR/UX guides via index", "guardrail": "NEVER query active case uploads"},
-        {"tool": "Web Search", "tier": "L2-L4 Public", "scope": "IATF SIs, ISO 9001 updates, KBA/NHTSA recalls", "guardrail": "Strict TISAX anonymization"}
+        {"tool": "Code Interpreter", "tier": "L2-L4 Offline", "scope": "100% TOC/Fidelity intake, Minitab Sixpack/GRR, SQE Shield, pure .xlsx, Risk v3.1", "guardrail": "No runtime pip install; < 800 KiB _v01_<sha8>"},
+        {"tool": "File Search", "tier": "L1-L4 Flat RAG", "scope": "24 flat VDA/AIAG/IATF/CSR/Risk/UX guides via index (0 subfolders)", "guardrail": "NEVER query active case uploads"},
+        {"tool": "Web Search", "tier": "L2-L4 Public", "scope": "IATF SIs, ISO 9001 updates, public customer CSRs, public regulatory recalls", "guardrail": "Strict TISAX anonymization"}
       ],
       "visual_spec": {
         "diagram_type": "ToolRoutingMatrix",
@@ -113,13 +115,13 @@
     {
       "slide_number": 5,
       "layout": "modular_grid",
-      "title": "10 Modular Skills Coupled Without Fragile Cross-Imports",
+      "title": "11 Modular Skills Coupled Without Fragile Cross-Imports",
       "subtitle": "Progressive Disclosure Maximizes Accuracy While Cutting Token Overhead",
       "skill_groups": [
-        {"group": "Core, 100% Intake & Governance", "skills": ["8d-case-core (100% TOC/Nav-Map, Numeric Fidelity, Slice Reader, User-Input Ledger, Gates, QDX)", "8d-initial-escalation-evaluation (Precautionary Hold)"]},
-        {"group": "Inspection & RCA", "skills": ["8d-multimodal-vision-inspector (Lossless Crops + Guardrails)", "8d-rca-ishikawa-5why (6M + Reverse Logic)"]},
-        {"group": "Statistics & Prevention", "skills": ["8d-stats-and-msa (MSA, SPC, Fisher/FDR, c=0)", "8d-fmea-cp-ppf-advisor (AIAG-VDA AP, CP 2024, VDA 2 PPA)"]},
-        {"group": "Auditing & Deliverables", "skills": ["8d-report-auditor-and-scorer (12-Col + 21 SQE Triggers)", "8d-vda63-process-auditor (P6/P7 + Frame-Lock)", "8d-vda-aiag-excel-suite (EN 2-Sheet Export)", "automotive-risk-assessment-v3 (4 Modules + PSCR)"]}
+        {"group": "Core, 100% Intake & 4-Level Escalation", "skills": ["8d-case-core (100% TOC/Fidelity, 3-Step Context Gate, Backup Handoff & Rehydration)", "8d-initial-escalation-evaluation (Severity 1-4 x Plant A&B 1-3 -> Level 0-4 + 9-Field Email)"]},
+        {"group": "Vision Inspection & Causal RCA", "skills": ["8d-multimodal-vision-inspector (2x2 Crops + Observation/Hypothesis Split)", "8d-rca-ishikawa-5why (6M + 15m Co-Creation + FB Y/N/? + Local Fishbone PNG)"]},
+        {"group": "Minitab SPC/MSA & Prevention", "skills": ["8d-stats-and-msa (14-Dist ID, 3P Guard, Sixpack Rule-1, 2026 .G/.Z/Cwk, Crossed ANOVA GRR, c=0)", "8d-fmea-cp-ppf-advisor (AIAG-VDA AP, CP 2024, VDA 2 PPA)"]},
+        {"group": "SQE Shield, Auditing & Pure Exports", "skills": ["8d-customer-wording-and-audit-shield (SQE/AI-Cliche Filter + SOFT_NUDGE)", "8d-report-auditor-and-scorer (12-Col + D6_PROPOSED_ACTION_LOCK)", "8d-vda63-process-auditor (P6/P7 + Frame-Lock)", "8d-vda-aiag-excel-suite (Pure 2-Sheet EN .xlsx + >900c Overflow)", "automotive-risk-assessment-v3 (4 Modules + PSCR)"]}
       ],
       "visual_spec": {
         "diagram_type": "FourQuadrantCapabilityGrid"
@@ -129,12 +131,12 @@
       "slide_number": 6,
       "layout": "ux_workflow",
       "title": "Partner-Not-Police UX: Designed for High Shopfloor Adoption",
-      "subtitle": "Balancing OEM Audit Rigor With Psychological Safety",
+      "subtitle": "Balancing Customer SQE Rigor With Psychological Safety",
       "key_points": [
-        "3-Step Turn Rhythm: (1) Brief Orientation -> (2) 80% Ready-to-Review Draft with [DATA MISSING] -> (3) Max 2-3 Questions.",
-        "Pre-8D Triage & Adaptive L1-L4: Starts lean on L1; escalates methods only when defect data demands deeper statistics.",
-        "4 Non-Negotiable Hard Stops (Safety, Fabricated Data, Operator-Blame/Retraining Shortcuts, Premature D3 Exit) always paired with 2 instant draft options.",
-        "Chat Mirrors User Language (EN/DE/ES/RO/FR) while official VDA/AIAG Excel exports remain clean Engineering English."
+        "3-Step Context Mirror & Turn Rhythm: Mirror Understood / Technical Specs / Open Gaps via ask_user_question (free-text & 'Not yet decidable' preserved), then deliver an 80% draft.",
+        "D4 Co-Creation & Verbal Trial Bridge: Co-create 2-3 hypotheses + 15-min shopfloor tests, preserve REJECTED_BY_DATA dead-ends, and offer INP-xxx logging for verbal trials.",
+        "Customer SQE Wording Ghostwriter: Strips rejection triggers and chatbot cliches while keeping QE-supplied references intact via SOFT_NUDGE_UNLINKED_REF.",
+        "Chat Mirrors User Language while official VDA/AIAG Excel exports remain 100% pure Engineering English."
       ],
       "visual_spec": {
         "diagram_type": "ThreeStepTurnFlow"
@@ -143,17 +145,17 @@
     {
       "slide_number": 7,
       "layout": "two_panel_feature",
-      "title": "D0 Escalation Hold & 4-Module Automotive Risk Assessment v3.1",
+      "title": "4-Level Escalation Matrix (Level 0-4) & 4-Module Risk Assessment v3.1",
       "subtitle": "Deterministic Precaution Without Quantity-Lock Bottlenecks",
       "left_panel": [
-        "D0/D2/D3 Escalation Evaluator: Severity (SEV-1..4) x Scope (SCOPE-1..4) across L0_GREEN to L3_RED.",
-        "Precautionary Hold Guardrail: Missing safety, field, multi-OEM, or clean-point inputs deterministically block L0_GREEN clearance.",
-        "Escalation Drift Tracking: Automatically flags D0 -> D3 transitions (e.g., L1_YELLOW -> L2_ORANGE on unclosed transit stock)."
+        "Customer Severity (1-4) x Plant Quality A & B (1-3) -> Escalation Level 0..4.",
+        "Missing Internal A/B Guard: Outputs exact PROVISIONAL_MISSING_INPUTS corridor rather than guessing Level 0.",
+        "Level >= 3 Auto-Drafts 9-Field Executive Email; Level 4 enforces SEND EMAIL WITHOUT ATTACHMENTS (attachments_allowed: False)."
       ],
       "right_panel": [
         "Modules 1 & 2 (5x5 Matrix + Probability Chains) run independently WITHOUT lot quantity N0.",
         "Ordinal Guardrail: FMEA S/O/D scores (1-10) are rejected as probabilities (FMEA_ORDINAL_ONLY).",
-        "Module 3 rejects containment overcount (accounted > N0); Module 4 caps detection via 95% Wilson Lower Bound (<= 0.973 at 100/100).",
+        "Module 3 rejects containment overcount (accounted > N0); Module 4 caps detection via 95% Wilson Lower Bound.",
         "Module 4 PSCR Decision Gate always enforces PENDING_HUMAN_REVIEW & NOT_PERFORMED for release/recall."
       ],
       "visual_spec": {
@@ -163,13 +165,13 @@
     {
       "slide_number": 8,
       "layout": "vision_guardrail",
-      "title": "Multimodal Vision Inspector: Objective Facts Before Hypotheses",
-      "subtitle": "Preventing Visual Hallucinations on Damage Photos, Microsections & GD&T Drawings",
+      "title": "Minitab-Equivalent SPC 2026, Crossed Gage R&R & Multimodal Vision",
+      "subtitle": "Eliminating Statistical Misinterpretation and Visual Hallucinations",
       "key_points": [
-        "Lossless Image Prep: Crops high-res photos & technical drawings into 2x2 overlapping PNG quadrants without generative distortion.",
-        "Mandatory Illegibility Marker: Unclear callouts or blurred scales are stamped [UNREADABLE - MANUAL INSPECTION REQUIRED].",
-        "Deterministic Python Regex Gate: Rejects speculative cause claims inside VISUAL_OBSERVATION (VERIFIED) records.",
-        "Linked Hypothesis Discipline: DERIVED_HYPOTHESIS cannot be VERIFIED and must reference parent EV-xxx observations + concrete falsification test."
+        "14-Distribution MLE + 3P Boundary Guard: Prevents degenerate 3P threshold explosions (NaN/Inf Ppk) by falling back automatically to 2P or Chou Johnson SU/SB/SL.",
+        "Anti-Alert-Fatigue & 2026 SPC View: Default standard_rule1 avoids false alarms on auto-correlated streams while reporting .G (ISO 22514-2) / .Z and Cwk alongside Cp/Cpk & Pp/Ppk.",
+        "Crossed 2-Way ANOVA Gage R&R: Pools Part*Operator at alpha=0.25 and enforces the Xbar >= 50% outside-limits discrimination anti-trap.",
+        "Multimodal Vision Guardrail: Lossless 2x2 crops, [UNREADABLE - MANUAL INSPECTION REQUIRED], and strict VISUAL_OBSERVATION vs. DERIVED_HYPOTHESIS separation."
       ],
       "visual_spec": {
         "diagram_type": "SplitPipelineFlow"
@@ -178,13 +180,13 @@
     {
       "slide_number": 9,
       "layout": "deliverable_showcase",
-      "title": "Clean Two-Sheet VDA/AIAG Excel Architecture & OOXML Safety",
-      "subtitle": "5 Programmatically Built, Zero-Macro Templates Verified by verify_xlsx()",
+      "title": "Pure Two-Sheet VDA/AIAG Excel & Separate Case_Backup_Handoff.md",
+      "subtitle": "Customer-Pure Deliverables Paired With Zero-Loss Session Continuity",
       "key_points": [
-        "2-Sheet 8D Separation: Sheet 1 ('8D Report') holds structured D0-D8 text & [see Attachment A1] links with zero overlapping images.",
-        "Sheet 2 ('Attachments') links header references via valid Excel formulas (0 #NAME?) and anchors proportional PNG photos & charts cleanly.",
-        "Companion Templates: 3-Legged 5-Why with Reverse-Logic verification, 6M Ishikawa Governance Matrix, OK/NOK Quality Alert, and 4-Module Risk Workbook.",
-        "Safety Guarantees: No-Same-Filename-Overwrite, merged-cell top-left writes, and mandatory OOXML CRC/XML validation."
+        "100% Pure Customer Workbook: Sheet 1 ('8D Report') holds structured text (zero images, zero internal JSON markers); > 900-char fields route unabridged full text cleanly to Sheet 2 ('Attachments').",
+        "Collision-Free < 800 KiB Visuals: Capability Sixpacks, Gage R&R charts, and local Matplotlib Fishbones scale proportionally onto Sheet 2 (_v01_<sha8>.png).",
+        "Companion Case_Backup_Handoff.md: Automatically generated alongside 8D exports with a 5-line 30s resumption card, Continue-in-Other-Agent summary, and SHA-256 JSON snapshot.",
+        "Dual Rehydration Resilience: Instant lossless resume from Case_Backup_Handoff.md plus emergency fallback rehydration directly from pure customer .xlsx files."
       ],
       "visual_spec": {
         "diagram_type": "TwoSheetExcelBlueprint"
@@ -196,10 +198,10 @@
       "title": "2026 Normative, Privacy, Security & Open-Standard Alignment",
       "subtitle": "Clean-Room MIT Governance With Cross-Vendor agentskills.io Portability",
       "compliance_pillars": [
-        {"standard": "VDA / AIAG / IATF 16949", "coverage": "SI 20, VDA 8D (12-col + 21 SQE triggers), AIAG-VDA AP (never RPN), Control Plan 2024, VDA 2 PPA (2026), VDA 6.3:2023 (* downgrades)."},
-        {"standard": "TISAX & OWASP LLM 2026", "coverage": "Strict external anonymization gate, untrusted-upload isolation, zero corporate/PII contamination, share_files: false on optional subagent."},
+        {"standard": "VDA / AIAG / IATF 16949", "coverage": "SI 20, VDA 8D (12-col + D6_PROPOSED_ACTION_LOCK), AIAG-VDA SPC 2026 & AP (never RPN), CP 2024, VDA 2 PPA 2026, VDA 6.3:2023."},
+        {"standard": "TISAX & OWASP LLM 2026", "coverage": "Strict external anonymization, default-off Artifact sharing, untrusted-upload isolation, sanitized text-only spec-research-subagent."},
         {"standard": "EU AI Act & VDA 20 AIQM", "coverage": "Zero employee profiling, mandatory AI transparency, Frame-Lock counter-argument, human-only release/recall accountability."},
-        {"standard": "agentskills.io & MIT", "coverage": "Author David Oertel | MIT License | Portable across LibreChat, Gemini, OpenAI, Claude & Open WebUI with zero vendor lock-in."}
+        {"standard": "agentskills.io & MIT", "coverage": "Author drgoyo | MIT License | Portable across LibreChat, Gemini, OpenAI, Claude & Open WebUI with zero vendor lock-in."}
       ],
       "visual_spec": {
         "diagram_type": "FourPillarComplianceGrid"
@@ -209,12 +211,12 @@
       "slide_number": 11,
       "layout": "verification_scorecard",
       "title": "Verification, Risk Mitigation & Quality Assurance",
-      "subtitle": "Independent Fresh-Context Adversarial Evaluation & Automated Multi-Platform Gates",
+      "subtitle": "Automated Zero-Leak Firewall, 3x Pytest Determinism & Multi-Platform Gates",
       "risks_and_mitigations": [
-        {"risk": "RAG Dilution in pgvector", "mitigation": "2-tier navigation index queries 14 compact Tier-1 playbooks before 6 Tier-2 reference guides (max chunk <= 1,093 chars)."},
-        {"risk": "Confirmation Bias / Frame-Lock", "mitigation": "8d-vda63-process-auditor generates 150-250w steelman challenge and triggers fresh-chat review on critical OEM claims."},
+        {"risk": "Flat File Search Upload Compatibility", "mitigation": "All 24 numbered KB guides + index sit in one flat folder (0 subdirectories), querying 18 Tier-1 docs before 6 Tier-2 references."},
+        {"risk": "Sandbox Reset / Temporary Chat Loss", "mitigation": "Companion Case_Backup_Handoff.md + pure-.xlsx emergency rehydration + regular persistent chat guidance eliminate work loss."},
         {"risk": "Platform Upload Rejections", "mitigation": "Compiler asserts <= 200-char skill descriptions, <= 500-line SKILL.md, < 1 MB scripts, <= 7,800-char Project instructions, and 0 symlinks."},
-        {"risk": "Prompt Injection / Sycophancy", "mitigation": "Verified via automated pytest regression suite, recursive public release gate, and 12-scenario adversarial evaluation."}
+        {"risk": "Public Anonymization & Language Purity", "mitigation": "Automated recursive firewall scans 100% of text, .xlsx XML/cells/properties, and nested .zip archives for 0 leaks and 100% English."}
       ],
       "visual_spec": {
         "diagram_type": "RiskMitigationMatrix"
@@ -226,10 +228,10 @@
       "title": "Multi-Platform Rollout Roadmap & Open-Source Evolution",
       "subtitle": "Deploy on Your Organization's Approved AI Stack Today",
       "phases": [
-        {"phase": "Phase 1: Pick Approved Platform (Week 1)", "actions": "Deploy pre-packaged v1.2.0 bundle on LibreChat, Open WebUI, Gemini Skills, ChatGPT Projects, or Claude Skills; run 4 smoke tests."},
-        {"phase": "Phase 2: Developer & Spec Integration (Week 2-4)", "actions": "Enable .agents/skills/ or .claude/skills/ for quality automation engineers and connect optional Internal Spec RAG (share_files: false)."},
-        {"phase": "Phase 3: Multi-Plant Rollout & EU AI Act Readiness", "actions": "Roll out across quality teams, integrate pptx/docx companion skills for L2/L3 management reviews, and monitor SQE first-pass yield."},
-        {"phase": "Community Roadmap (MIT)", "actions": "VDA Volume 7 QDX full schema roundtrip adapters, additional OEM CSR delta packs, and continuous multi-platform benchmark expansion."}
+        {"phase": "Phase 1: Pick Approved Platform (Week 1)", "actions": "Deploy pre-packaged v1.5.0 bundle on LibreChat, Open WebUI, Gemini Skills, ChatGPT Projects, or Claude Skills; run 5 smoke tests."},
+        {"phase": "Phase 2: Developer & Spec Integration (Week 2-4)", "actions": "Enable .agents/skills/ or .claude/skills/ for quality automation engineers and connect optional spec-research-subagent (share_files: false)."},
+        {"phase": "Phase 3: Multi-Plant Rollout & EU AI Act Readiness", "actions": "Roll out across quality teams, integrate pptx/docx companion skills for Level 3/4 management reviews, and monitor SQE first-pass yield."},
+        {"phase": "Community Roadmap (MIT)", "actions": "VDA Volume 7 QDX full schema roundtrip adapters, additional generic customer portal profiles, and continuous benchmark expansion."}
       ],
       "visual_spec": {
         "diagram_type": "ThreePhaseRoadmap"
@@ -237,4 +239,3 @@
     }
   ]
 }
-

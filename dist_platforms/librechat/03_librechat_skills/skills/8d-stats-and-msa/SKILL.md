@@ -1,11 +1,10 @@
 ---
 name: 8d-stats-and-msa
-version: 1.2.0
-author: David Oertel
+version: 1.5.0
+author: drgoyo
 license: MIT
-description: 'Zero-LLM-Math automotive statistics: MSA Type 1 (Cg/Cgk), VDA 5 Gage
-  R&R, Cohen''s Kappa, SPC (Cp/Cpk) + Shapiro-Wilk, Welch/MWU/Fisher/FDR, and c=0
-  Binomial/Hypergeometric plans.'
+description: Minitab-equivalent 14-dist ID, 3P guard, Rule-1 Sixpack, 2026 SPC (.G/.Z/Cwk),
+  Crossed ANOVA Gage R&R, VDA 5 & c=0 plans. Do not use for qualitative 5-Why text.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -15,48 +14,50 @@ librechat_features_required:
 tools_in_context:
   required:
   - tool: execute_code
-    purpose: Execute stats_8d.py calculations inside /mnt/data (Zero-LLM-Math).
+    purpose: Execute stats_8d.py, spc_minitab_engine.py, capability_sixpack_plot.py,
+      msa_anova.py, and spc_msa_interpreter.py in /mnt/data.
   optional:
   - tool: calculator
-    purpose: Use Calculator instead of Python for trivial L1 PPM, scrap %, or day-delta
-      arithmetic.
+    purpose: Use Calculator instead of Python for trivial L1 PPM (denominator > 0),
+      scrap %, or day-delta arithmetic.
   - tool: wolfram
     purpose: Independent cross-check of symbolic distributions using strictly anonymized
       numeric inputs.
 standards_mapped:
+- AIAG-VDA SPC (July 2026)
+- ISO 22514-2 / 22514-7
 - VDA Volume 5 (2021)
 - AIAG MSA 4th Ed.
-- AIAG-VDA SPC (2026)
-- IATF 16949 SI 20
 ---
 
 # Skill: 8d-stats-and-msa
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Author:** `drgoyo` | **License:** `MIT` | **Version:** `1.5.0`
 - **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
-- **Standards Mapped:** VDA Volume 5 (2021), AIAG MSA 4th Ed., AIAG-VDA SPC (2026), IATF 16949 SI 20
+- **Standards Mapped:** AIAG-VDA SPC (July 2026), ISO 22514-2 / 22514-7, VDA Volume 5 (2021), AIAG MSA 4th Ed.
 
 | Tool / Companion | Requirement | Role in Skill |
 | :--- | :--- | :--- |
-| `execute_code` | Required | Execute stats_8d.py calculations inside /mnt/data (Zero-LLM-Math). |
-| `calculator` | Optional | Use Calculator instead of Python for trivial L1 PPM, scrap %, or day-delta arithmetic. |
+| `execute_code` | Required | Execute stats_8d.py, spc_minitab_engine.py, capability_sixpack_plot.py, msa_anova.py, and spc_msa_interpreter.py in /mnt/data. |
+| `calculator` | Optional | Use Calculator instead of Python for trivial L1 PPM (denominator > 0), scrap %, or day-delta arithmetic. |
 | `wolfram` | Optional | Independent cross-check of symbolic distributions using strictly anonymized numeric inputs. |
 
 ## When to Use
-Trigger during D2 measurement capability validation, D4 Good-vs-Bad comparison / multi-factor hypothesis screening, or D6 effectiveness and c=0 sampling proof.
+Trigger during D2 measurement validation (Type 1 Cg/Cgk, Crossed 2-Way ANOVA Gage R&R, VDA 5 Q_MS/Q_MP, Kappa), D4 Good-vs-Bad / 14-distribution ID / Capability Sixpack analysis, or D6 effectiveness and c=0 sampling proof.
 
 ## Required Execution Checklist
-- [ ] Validate measurement capability (`msa_type1_cg_cgk`, `msa_vda5_gage_rr`, or `cohens_kappa >= 0.75`) BEFORE interpreting defect statistics.
-- [ ] Check normality (`shapiro_p >= 0.05`) before relying solely on Cp/Cpk or parametric t-tests.
-- [ ] Apply Benjamini-Hochberg FDR correction (`benjamini_hochberg_fdr`) when testing multiple D4 hypotheses.
-- [ ] Verify D6 zero-defect sample plans via `c0_sample_size_binomial` or `c0_sample_size_hypergeometric`.
+- [ ] Validate measurement capability (`msa_gage_rr_anova` with `alpha=0.25` pooling & `xbar_pct_outside_limits >= 50%` anti-trap, `msa_type1_cg_cgk`, `vda5_uncertainty_budget`, or `cohens_kappa` / `fleiss_kappa`) BEFORE interpreting process capability.
+- [ ] Run `identify_distributions_14()` (3P boundary degeneracy guard -> automatic 2P/Johnson fallback) and `capability_sixpack_analysis(..., alarm_profile='standard_rule1')` (`ddof=1`, Rules 2-8 as non-blocking `diagnostic_hints[]` against alert fatigue).
+- [ ] Interpret via `interpret_capability_sixpack()` (`references/capability_sixpack_interpretation_kb.md`), reporting classical `Cp/Cpk`/`Pp/Ppk` alongside `aiag_vda_2026_view` (`.G` ISO 22514-2 vs. `.Z` Z-score + `Cwk`), and export `< 800 KiB` `_v01_<sha8>.png` Sixpack plots.
+- [ ] Verify D6 zero-defect sample plans via `c0_sample_size_binomial` or `c0_sample_size_hypergeometric` and guard rates with `compute_verified_rate_or_ppm()` (`denominator <= 0 -> MISSING`).
 
 ## Workflow
-1. Load validated dataset from `/mnt/data` (or clean numeric arrays provided by user).
-2. Call relevant `stats_8d.py` functions without performing mental or inline LLM arithmetic.
-3. Store rounded quantitative summary metrics back into `/mnt/data/case_kb_master.json` with source reference.
+1. Load validated dataset from `/mnt/data` (zero runtime `pip install`; pure `numpy`/`scipy`/`pandas`/`matplotlib`).
+2. Execute `msa_gage_rr_anova()` + `interpret_gage_rr()` or `capability_sixpack_analysis()` + `plot_capability_sixpack()` + `interpret_capability_sixpack()`.
+3. Persist rounded metrics and `< 800 KiB` collision-free `_v01_<sha8>.png` chart paths into `case_kb_master.json` for Sheet-2 Excel embedding.
 
 ## Hard Constraints
-- **MUST** NEVER estimate p-values, Cpk, Kappa, or c=0 sample sizes mentally (Zero-LLM-Math).
+- **MUST** NEVER estimate p-values, Cpk/Ppk/Cwk, Gage R&R, or c=0 sample sizes mentally (Zero-LLM-Math) or use `ddof=0` on sample standard deviations.
+- **MUST** NEVER report normal `Cp/Cpk` on untransformed non-normal distributions or misread an MSA Xbar chart with points outside limits as 'out of control'.
 - **MUST** NEVER transmit part numbers, customer names, or raw confidential CSVs to Wolfram.

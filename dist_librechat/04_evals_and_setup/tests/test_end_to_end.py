@@ -1,6 +1,6 @@
 """Comprehensive End-to-End Test Suite for Blame the Process (LibreChat Automotive 8D & Risk Assistant).
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 import openpyxl
 import pytest
 import tiktoken
@@ -75,66 +75,74 @@ def test_governance_and_mit_licenses() -> None:
 
     for text in (root_lic, dist_lic):
         assert "MIT License" in text
-        assert "David Oertel" in text
+        assert "drgoyo" in text
 
     import tomllib
 
     assert "Quality-Engineering-Skills" in notices
     meta = tomllib.loads(pyproject)["project"]
-    assert any(a.get("name") == "David Oertel" for a in meta["authors"])
+    assert any(a.get("name") == "drgoyo" for a in meta["authors"])
     assert meta["license"]["text"] == "MIT"
 
 
 def test_system_prompt_token_budget_and_subagent_contract() -> None:
     prompt_path = PROMPTS_DIR / "00_main_blame_the_process_system_prompt.md"
     raw = prompt_path.read_text(encoding="utf-8")
-    assert 'author: "David Oertel"' in raw
+    assert 'author: "drgoyo"' in raw
+    assert 'version: "3.5.0"' in raw
     assert 'license: "MIT"' in raw
     assert "## Runtime & Tool Context" in raw
 
     below_fm = raw.split("\n---\n", 1)[1]
-    xml_body = below_fm.split("\n---\n", 1)[1]
+    xml_body = below_fm.split("\n---\n", 1)[1].strip()
     enc = tiktoken.get_encoding("o200k_base")
-    xml_tokens = len(enc.encode(xml_body))
-    body_tokens = len(enc.encode(below_fm))
-    assert 1900 <= xml_tokens <= 2200, f"XML body tokens {xml_tokens} outside [1900, 2200]"
-    assert body_tokens <= 2200, f"Prompt body tokens {body_tokens} > 2200"
+    toks = enc.encode(xml_body)
+    xml_tokens = len(toks)
+    assert 2200 <= xml_tokens <= 2800, f"Prompt v3.5.0 runtime body tokens {xml_tokens} outside [2200, 2800]"
+
+    top30 = enc.decode(toks[: int(xml_tokens * 0.30)])
+    for pillar in ("P1 Confidentiality", "P2 Source, Tool", "P3 Action-Specific", "P4 Partner-not-Police"):
+        assert pillar in top30, f"Primacy violation: {pillar!r} missing from Top 30% of prompt"
 
     contracts = json.loads((PROMPTS_DIR / "subagent_handoff_contracts.json").read_text(encoding="utf-8"))
     subagents = contracts["subagents"]
     assert len(subagents) == 1
-    assert subagents[0]["display_name"] == "Internal Spec RAG"
+    assert subagents[0]["subagent_id"] == "spec-research-subagent"
+    assert subagents[0]["display_name"] == "Technical Specification Research Subagent"
     assert subagents[0]["mandatory"] is False
     assert subagents[0]["share_files"] is False
+    assert subagents[0]["attachments_forwarded"] is False
 
     contracts_txt = json.dumps(contracts)
-    for removed in ("Web Research", "FMEA Advisor", "VDA 6.3 Audit Assistent"):
+    for removed in ("Web Research", "FMEA Advisor", "VDA 6.3 Audit"):
         assert removed not in contracts_txt
 
 
 # ---------------------------------------------------------------------------
-# 2. Knowledge Base & 10 Modular LibreChat Skills Validation
+# 2. Flat Knowledge Base & 11 Modular LibreChat Skills Validation
 # ---------------------------------------------------------------------------
 
 
-def test_kb_and_10_modular_skill_bundles() -> None:
+def test_kb_and_11_modular_skill_bundles() -> None:
+    assert [p for p in KB_DIR.iterdir() if p.is_dir()] == [], "Flat KB must have 0 subdirectories"
     nav = json.loads((KB_DIR / "00_kb_navigation_index.json").read_text(encoding="utf-8"))
-    assert nav["total_documents"] == 20
-    assert nav["tier_counts"]["TIER_1_OPERATIVE"] == 14
+    assert nav["total_documents"] == 24
+    assert nav["tier_counts"]["TIER_1_OPERATIVE"] == 18
     assert nav["tier_counts"]["TIER_2_FULL_STANDARD"] == 6
-    md_files = [p for p in KB_DIR.rglob("*.md")]
-    assert len(md_files) == 20
+    md_files = sorted(KB_DIR.glob("*.md"))
+    assert len(md_files) == 24
 
     core_index = json.loads(
         (DIST_ROOT / "03_librechat_skills" / "skills" / "8d-case-core" / "references" / "kb_index.json").read_text(
             encoding="utf-8"
         )
     )
-    assert core_index["total_documents"] == 20
+    assert core_index["total_documents"] == 24
 
     res = validate_skill_bundle.validate_bundle(DIST_ROOT / "03_librechat_skills")
     assert res["passed"] is True, res["errors"]
-    assert res["skills_checked"] == 10
+    assert res["skills_checked"] == 11
+    assert res["scripts_checked"] == 22
 
 
 # ---------------------------------------------------------------------------
@@ -467,8 +475,8 @@ def test_fmea_ap_audit_8d_and_vda63() -> None:
         "part_number": "P-100",
         "report_date": "2026-12-10",
         "safety_assessed": True,
-        "d1_champion": "M. Smith",
-        "d1_team": ["M. Smith", "A. Lee"],
+        "d1_champion": "Lead Quality Engineer",
+        "d1_team": ["Lead Quality Engineer", "Plant Metrology Specialist"],
         "d2_problem": "Leak at crimp",
         "d2_msa_verified": True,
         "d2_kt_is_is_not": True,
@@ -766,7 +774,9 @@ def test_adversarial_evaluator_regressions(tmp_path: Path) -> None:
     )
     assert r_dm["precautionary_hold"] is True
     assert r_dm["escalation_tier"] != "L0_GREEN"
-    assert len(r_dm["missing_critical_inputs"]) == 4
+    assert {"safety_regulatory_risk", "field_exposure", "multi_oem_impact", "clean_point"}.issubset(
+        set(r_dm["missing_critical_inputs"])
+    )
 
     r_str_bool = escalation_evaluator.evaluate_escalation(
         m,

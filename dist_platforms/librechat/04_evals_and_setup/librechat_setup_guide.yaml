@@ -1,17 +1,20 @@
-schema_version: "2.0"
+schema_version: "3.5"
+release_version: "1.5.0"
+prompt_version: "3.5.0"
 title: "Blame the Process - LibreChat Deployment Configuration Guide"
-author: "David Oertel"
+author: "drgoyo"
 license: "MIT"
 min_librechat_version: "v0.8.8"
 recommended_librechat_version: "v0.8.9"
 
 agent_profile:
   name: "Blame the Process — Automotive 8D & Risk Assistant"
-  instructions_source: "dist_librechat/01_prompts/00_main_blame_the_process_system_prompt.md (body only, <= 2200 o200k_base tokens)"
+  instructions_source: "dist_librechat/01_prompts/00_main_blame_the_process_system_prompt.md (body only, <= 2800 o200k_base tokens)"
+  recommended_chat_mode: "Regular persistent chat (rather than Temporary Chat) for multi-day 8D session persistence and Case_Backup_Handoff.md continuity"
   recommended_model_capabilities:
     - "Multimodal Vision (images/drawings/plots)"
     - "Strict Parallel Tool Calling"
-    - "Prompt Caching Prefix Support"
+    - "Static CAPC Prompt Caching Prefix Support"
 
 librechat_yaml_runtime_requirements:
   code_interpreter:
@@ -20,7 +23,9 @@ librechat_yaml_runtime_requirements:
     internet_access: false
     runtime_pip_install: false
     preinstalled_python_packages:
+      - "pypdf"
       - "openpyxl"
+      - "python-docx"
       - "pillow"
       - "pymupdf"
       - "numpy"
@@ -31,27 +36,29 @@ librechat_yaml_runtime_requirements:
       - "matplotlib"
   artifacts:
     enabled: true
-    allow_share_artifacts: true
-    confidentiality_notice: "Verify TISAX classification and OEM approval before sharing public artifact links."
+    allow_share_artifacts: false
+    confidentiality_notice: "Keep external artifact link sharing disabled by default until TISAX classification and customer approval are verified."
 
 native_tools_to_enable:
-  - "Calculator (L1 arithmetic & Zero-LLM-Math)"
-  - "Wolfram (Anonymized symbolic math, distributions & physics/units)"
-  - "Code Interpreter (/mnt/data stateful workspace)"
-  - "File Search (pgvector RAG for the 20-file KB ONLY)"
-  - "Web Search (Anonymized public standards/recalls lookup)"
-  - "ask_user_question (Sparse 1-click Choice Architecture, max 2-3 options)"
+  - "Calculator (L1 arithmetic & Zero-LLM-Math when denominator > 0)"
+  - "Wolfram (Strictly anonymized symbolic math, distributions & physics/units)"
+  - "Code Interpreter (/mnt/data stateful workspace executing 11 modular skills / 22 scripts)"
+  - "File Search (flat single-folder pgvector RAG for the 24-file KB ONLY)"
+  - "Web Search (Strictly anonymized public standards/recalls lookup)"
+  - "ask_user_question (3-Step Context Understanding Gate & sparse choices <= 3 options)"
   - "Artifacts (Mermaid diagrams, briefings & audit scorecards)"
 
 file_search_knowledge_base:
   folder: "dist_librechat/02_file_search_kb/"
-  total_markdown_files: 20
+  flat_single_folder: true
+  subdirectories_count: 0
+  total_markdown_files: 24
   navigation_index: "00_kb_navigation_index.json"
   pgvector_chunk_size_target: 1500
-  upload_rule: "Upload ALL 20 Markdown files and 00_kb_navigation_index.json to Agent Builder File Search. NEVER upload .xlsx templates or active case files here."
+  upload_rule: "Select ALL 25 flat files (24 numbered .md files + 00_kb_navigation_index.json) in one multi-select upload to File Search. NEVER upload .xlsx templates or active case files here."
 
 modular_skills_to_upload:
-  mode_recommended: "Upload all 10 individual skill ZIPs from dist_librechat/03_librechat_skills/*.zip for optimal Progressive Disclosure token efficiency."
+  mode_recommended: "Upload all 11 individual skill ZIPs from dist_librechat/03_librechat_skills/*.zip for optimal Progressive Disclosure token efficiency."
   mode_fallback: "If only 1 skill slot is permitted, upload dist_librechat/03_librechat_skills/blame-the-process-all-in-one-skill.zip."
   individual_skill_zips:
     - "8d-case-core.zip"
@@ -62,6 +69,7 @@ modular_skills_to_upload:
     - "8d-fmea-cp-ppf-advisor.zip"
     - "8d-report-auditor-and-scorer.zip"
     - "8d-vda63-process-auditor.zip"
+    - "8d-customer-wording-and-audit-shield.zip"
     - "8d-vda-aiag-excel-suite.zip"
     - "automotive-risk-assessment-v3.zip"
 
@@ -71,7 +79,10 @@ optional_companion_skills_already_in_librechat:
   - "docx-brand-skill"
 
 optional_subagent:
-  name: "Internal Spec RAG"
+  subagent_id: "spec-research-subagent"
+  name: "Technical Specification Research Subagent"
   mandatory: false
+  read_only: true
   share_files: false
-  role: "Enterprise specification retrieval (optional)"
+  attachments_forwarded: false
+  role: "Optional enterprise specification retrieval via canonical 9-field text-only handoff"

@@ -1,6 +1,12 @@
-"""Deterministic VDA Volume 8D (2018) report auditor & scorer across 12 columns and 21 SQE triggers.
+"""Deterministic VDA Volume 8D (2018) report auditor & scorer across 12 columns and 21+ SQE triggers.
 
-Author: David Oertel
+Includes extended checks for:
+- D3 physical clean-point part/container marking (`d3_clean_point_marking`)
+- D4 Escape Point Control Plan binding (`d4_escape_cp_reference`)
+- D6 `PROPOSED`-only action block (`d6_has_proposed_only_actions`)
+- D7 PFMEA ID/revision (`d7_fmea_revision`) & horizontal Read-Across (`d7_read_across_done`)
+
+Author: drgoyo
 License: MIT
 """
 
@@ -17,18 +23,18 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from case_kb_manager import FUTURE_TENSE_RE, HUMAN_ERROR_RE, TRAINING_ONLY_RE
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 
 def _default_rubric_path() -> Path:
     base = Path(__file__).resolve().parent.parent
-    local_candidate = base / "references" / "vda_8d_assessment_rubric.json"
-    if local_candidate.exists():
-        return local_candidate
-    shared_candidate = base.parent.parent / "references" / "vda_8d_assessment_rubric.json"
-    if shared_candidate.exists():
-        return shared_candidate
+    for cand in (
+        base / "references" / "vda_8d_assessment_rubric.json",
+        base.parent.parent / "references" / "vda_8d_assessment_rubric.json",
+    ):
+        if cand.exists():
+            return cand
     raise FileNotFoundError("Cannot locate references/vda_8d_assessment_rubric.json")
 
 
@@ -46,6 +52,7 @@ def score_8d_report(
     rubric = load_rubric(rubric_path)
     columns = rubric["columns_12"]
     fired_triggers: list[dict[str, str]] = []
+    extended_checks: list[dict[str, Any]] = []
     col_results: dict[str, dict[str, Any]] = {}
 
     def _eval_col(col: str, ok_cond: bool, exc_score: int, fail_trigger_id: str | None = None) -> None:
@@ -58,7 +65,6 @@ def score_8d_report(
             if match:
                 fired_triggers.append(match)
 
-    # Evaluate each of the 12 columns
     _eval_col(
         "General",
         bool(report.get("part_number") and report.get("report_date")),
@@ -84,10 +90,19 @@ def score_8d_report(
     d3_text = str(report.get("d3_containment", ""))
     d3_balanced = bool(report.get("d3_balance_closed")) and bool(report.get("d3_clean_point"))
     d3_future = bool(d3_text and FUTURE_TENSE_RE.search(d3_text))
-    d3_ok = bool(d3_text.strip()) and d3_balanced and not d3_future
+    cp_marking_ok = bool(report.get("d3_clean_point_marking", True)) if "d3_clean_point_marking" in report else bool(report.get("d3_clean_point"))
+    if "d3_clean_point_marking" in report and not report.get("d3_clean_point_marking"):
+        extended_checks.append(
+            {
+                "check": "D3_PHYSICAL_CLEAN_POINT_MARKING",
+                "status": "NOK",
+                "detail": "Physical OK part/container marking method missing on D3 Clean Point.",
+            }
+        )
+    d3_ok = bool(d3_text.strip()) and d3_balanced and not d3_future and cp_marking_ok
     if d3_future:
         _eval_col("D3", False, 20, "SQE-07")
-    elif not d3_balanced:
+    elif not d3_balanced or not cp_marking_ok:
         _eval_col("D3", False, 35, "SQE-08")
     else:
         _eval_col("D3", d3_ok, 100 if report.get("d3_rework_risk_checked") else 80, "SQE-09")
@@ -106,7 +121,17 @@ def score_8d_report(
     )
 
     d4_n_human = bool(HUMAN_ERROR_RE.search(d4_n) and not d4_n_sys.strip()) or bool(HUMAN_ERROR_RE.search(d4_n_sys))
-    d4_n_ok = bool(d4_n.strip()) and d4_n.strip() != d4_o.strip() and not d4_n_human
+    cp_ref_ok = True
+    if "d4_escape_cp_reference" in report and not str(report.get("d4_escape_cp_reference") or "").strip():
+        cp_ref_ok = False
+        extended_checks.append(
+            {
+                "check": "D4_ESCAPE_CONTROL_PLAN_REFERENCE",
+                "status": "NOK",
+                "detail": "Escape Point in D4 N lacks concrete Control Plan reference (`d4_escape_cp_reference`).",
+            }
+        )
+    d4_n_ok = bool(d4_n.strip()) and d4_n.strip() != d4_o.strip() and not d4_n_human and cp_ref_ok
     _eval_col("D4_N", d4_n_ok, 95 if d4_n_ok else 15, "SQE-10" if d4_n_human else "SQE-11")
 
     d5_o = str(report.get("d5_pca_occurrence", ""))
@@ -127,12 +152,46 @@ def score_8d_report(
         "SQE-14" if d5_n_training_only else "SQE-16",
     )
 
-    d6_o_ok = bool(report.get("d6_stats_verified")) and bool(report.get("d6_cut_in_id"))
-    d6_n_ok = bool(report.get("d6_red_rabbit_verified")) and not bool(report.get("d6_premature_d3_exit"))
+    d6_actions = report.get("d6_actions", []) or []
+    has_proposed_in_d6 = bool(report.get("d6_has_proposed_only_actions", False)) or any(
+        isinstance(a, dict) and str(a.get("status", "")).upper() == "PROPOSED" for a in d6_actions
+    )
+    if has_proposed_in_d6:
+        extended_checks.append(
+            {
+                "check": "D6_PROPOSED_ACTION_LOCK",
+                "status": "NOK",
+                "detail": "Unimplemented `PROPOSED` action present in D6 — only `IMPLEMENTED` / `VERIFIED` actions qualify for D6 completion.",
+            }
+        )
+
+    d6_o_ok = bool(report.get("d6_stats_verified")) and bool(report.get("d6_cut_in_id")) and not has_proposed_in_d6
+    d6_n_ok = bool(report.get("d6_red_rabbit_verified")) and not bool(report.get("d6_premature_d3_exit")) and not has_proposed_in_d6
     _eval_col("D6_O", d6_o_ok, 100 if d6_o_ok else 30, "SQE-17")
     _eval_col("D6_N", d6_n_ok, 95 if d6_n_ok else 35, "SQE-18")
 
-    d7_ok = bool(report.get("d7_pfmea_ap_updated")) and bool(report.get("d7_control_plan_2024_updated"))
+    fmea_rev_ok = True
+    if "d7_fmea_revision" in report and not str(report.get("d7_fmea_revision") or "").strip():
+        fmea_rev_ok = False
+        extended_checks.append(
+            {
+                "check": "D7_FMEA_ID_AND_REVISION",
+                "status": "NOK",
+                "detail": "D7 lacks concrete PFMEA document ID / revision stamp (`d7_fmea_revision`).",
+            }
+        )
+    read_across_ok = True
+    if "d7_read_across_required" in report and bool(report.get("d7_read_across_required")) and not bool(report.get("d7_read_across_done")):
+        read_across_ok = False
+        extended_checks.append(
+            {
+                "check": "D7_HORIZONTAL_READ_ACROSS",
+                "status": "NOK",
+                "detail": "D7 horizontal Read-Across across sister lines/plants (`d7_read_across_done`) is incomplete.",
+            }
+        )
+
+    d7_ok = bool(report.get("d7_pfmea_ap_updated")) and bool(report.get("d7_control_plan_2024_updated")) and fmea_rev_ok and read_across_ok
     _eval_col(
         "D7",
         d7_ok,
@@ -164,6 +223,7 @@ def score_8d_report(
         "overall_excellence_pct": overall_exc,
         "columns": col_results,
         "fired_sqe_triggers": fired_triggers,
+        "extended_checks": extended_checks,
         "supplier_rejection_draft": rejection_draft,
         "requires_fresh_vda63_review": bool(report.get("is_critical_oem_report", False) or overall_basic == "NOK"),
     }

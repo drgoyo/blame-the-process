@@ -1,6 +1,7 @@
-"""Deterministic RCA validator for 6M Ishikawa evidence governance, 3-legged 5-Why reverse logic, and KT IS/IS-NOT.
+"""Deterministic RCA validator for 6M Ishikawa governance, Fishbone Y/N/? mapping, 3-legged 5-Why reverse logic,
+verbal lab-test partner bridge, Escape Point Control Plan binding, and D4 15-minute Gemba co-creation.
 
-Author: David Oertel
+Author: drgoyo
 License: MIT
 """
 
@@ -8,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-AUTHOR = "David Oertel"
+AUTHOR = "drgoyo"
 LICENSE = "MIT"
 
 SIX_M_KEYS: tuple[str, ...] = (
@@ -21,6 +22,119 @@ SIX_M_KEYS: tuple[str, ...] = (
 )
 
 KT_DIMENSIONS: tuple[str, ...] = ("What", "Where", "When", "Extent")
+VALID_D4_CAUSE_STATUSES = ("REVIEW", "VERIFIED", "CONFIRMED_BY_TEST", "REJECTED_BY_DATA")
+
+
+def map_cause_to_fb_check(
+    status: str,
+    test_evidence_refs: list[str] | None = None,
+    refuting_evidence_refs: list[str] | None = None,
+) -> str:
+    """Deterministic Fishbone check mapping:
+    - `Y` strictly when `status == 'CONFIRMED_BY_TEST'` with at least one test evidence reference.
+    - `N` strictly when `status == 'REJECTED_BY_DATA'` with at least one refuting evidence reference.
+    - `?` in all other states (`VERIFIED` alone never maps to `Y`).
+    """
+    st = str(status or "REVIEW").strip().upper()
+    if st == "CONFIRMED_BY_TEST" and test_evidence_refs and any(str(r).strip() for r in test_evidence_refs):
+        return "Y"
+    if st == "REJECTED_BY_DATA" and refuting_evidence_refs and any(str(r).strip() for r in refuting_evidence_refs):
+        return "N"
+    return "?"
+
+
+def build_verbal_test_partner_bridge(
+    cause_statement: str,
+    verbal_summary: str,
+    reported_by: str = "Lead Quality Engineer",
+) -> dict[str, Any]:
+    """Supportive Partner Bridge when a user verbally reports a shopfloor/lab test without an uploaded PDF yet."""
+    return {
+        "cause": str(cause_statement).strip(),
+        "bridge_mode": "SUPPORTIVE_PARTNER_OPTIONS",
+        "partner_message": (
+            f"Got your shopfloor trial update ('{verbal_summary}'). To keep the audit trail solid without slowing you down, "
+            "we can either (A) log your verbal test confirmation as a dated `INP-xxx` entry under "
+            f"`{reported_by}` right now, or (B) stage the branch as `VERIFIED (?)` tagged `[Lab report pending]` until the file arrives."
+        ),
+        "options": [
+            {
+                "option_id": "LOG_VERBAL_INP_RECORD",
+                "label": "Log verbal trial confirmation as INP-xxx (with date & test owner)",
+                "resulting_status": "CONFIRMED_BY_TEST",
+                "fb_check": "Y",
+            },
+            {
+                "option_id": "STAGE_PENDING_LAB_REPORT",
+                "label": "Stage as VERIFIED (?) with '[Lab report pending]' placeholder",
+                "resulting_status": "VERIFIED",
+                "fb_check": "?",
+            },
+        ],
+    }
+
+
+def validate_escape_point_cp_binding(escape_point: dict[str, Any] | None) -> dict[str, Any]:
+    """Check whether D4 Escape / Non-Detection analysis binds to a concrete Control Plan reference (`cp_reference`)."""
+    ep = escape_point if isinstance(escape_point, dict) else {}
+    cp_ref = str(ep.get("cp_reference") or "").strip()
+    station = str(ep.get("escape_station") or "").strip()
+    method = str(ep.get("inspection_method") or "").strip()
+    has_cp = bool(cp_ref and cp_ref.upper() not in {"[MISSING INPUT]", "[DATA MISSING]", "UNKNOWN", "TBD"})
+    return {
+        "cp_reference_bound": has_cp,
+        "cp_reference": cp_ref if has_cp else "[MISSING INPUT]",
+        "escape_station": station or "[MISSING INPUT]",
+        "inspection_method": method or "[MISSING INPUT]",
+        "partner_hint": (
+            None
+            if has_cp
+            else "Add the exact Control Plan operation/characteristic ID (`cp_reference`) at the Escape Point so D4 N links cleanly to D7."
+        ),
+    }
+
+
+def build_d4_cocreation_hypotheses(
+    problem_statement: str,
+    qe_gemba_clue: str,
+    candidate_branches: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Supportive D4 Co-Creation: structure 2-3 contrasting hypotheses each paired with a 15-minute Gemba exclusion test."""
+    raw_cands = list(candidate_branches or [])
+    if not raw_cands:
+        raw_cands = [
+            {
+                "branch": "Machine / Fixture",
+                "hypothesis": f"Mechanical locating / clamping drift related to Gemba clue ({qe_gemba_clue or problem_statement})",
+                "quick_15min_exclusion_test": "Compare 5 good vs. 5 NOK parts on fixture seating clearance using feeler gauge / dial indicator.",
+            },
+            {
+                "branch": "Material / Lot",
+                "hypothesis": "Incoming batch dimensional or hardness shift across suspect vs. non-suspect lots",
+                "quick_15min_exclusion_test": "Cross-swap 10 parts from clean reference lot vs. suspect lot on the same station (BoB vs. WoW).",
+            },
+            {
+                "branch": "Measurement / Detection",
+                "hypothesis": "Inline sensor threshold or gauge repeatability allowing marginal parts to pass undetected",
+                "quick_15min_exclusion_test": "Run 3 blind passes with a known-NOK Red-Rabbit part and check repeatability + reject interlock.",
+            },
+        ]
+    structured = [
+        {
+            "hypothesis_id": f"HYP-{idx:02d}",
+            "branch": str(c.get("branch", "Process")),
+            "statement": f"{c.get('hypothesis', '')} [HYPOTHESIS]".strip(),
+            "status": "REVIEW",
+            "quick_15min_exclusion_test": str(c.get("quick_15min_exclusion_test", "Run 15-min shopfloor comparison trial.")),
+        }
+        for idx, c in enumerate(raw_cands[:3], start=1)
+    ]
+    return {
+        "mode": "D4_CO_CREATION_OPEN_CAUSALITY",
+        "qe_gemba_clue_anchored": str(qe_gemba_clue or "[MISSING INPUT]"),
+        "hypotheses": structured,
+        "excluded_path_rule": "Keep disproven hypotheses in case_kb_master.json as REJECTED_BY_DATA rather than deleting them.",
+    }
 
 
 def validate_6m_evidence_governance(ishikawa_6m: dict[str, list[Any]]) -> dict[str, Any]:
@@ -35,9 +149,7 @@ def validate_6m_evidence_governance(ishikawa_6m: dict[str, list[Any]]) -> dict[s
             low_or_empty.append(branch)
             continue
         levels = {
-            str(e.get("evidence_coverage", "MEDIUM")).upper()
-            if isinstance(e, dict)
-            else "MEDIUM"
+            str(e.get("evidence_coverage", "MEDIUM")).upper() if isinstance(e, dict) else "MEDIUM"
             for e in entries
         }
         if "HIGH" in levels:
@@ -105,8 +217,9 @@ def validate_rca_package(
     rco_chain: list[str],
     rce_chain: list[str],
     kt_rows: list[dict[str, Any]] | None = None,
+    escape_point: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run holistic RCA validation combining 6M governance, separated RCO/RCE 5-Why, and optional KT."""
+    """Run holistic RCA validation combining 6M governance, separated RCO/RCE 5-Why, optional KT, and CP binding."""
     six_m = validate_6m_evidence_governance(ishikawa_6m)
     rco = run_5why_reverse_test(rco_chain)
     rce = run_5why_reverse_test(rce_chain)
@@ -125,6 +238,8 @@ def validate_rca_package(
         if not kt_result["passed"]:
             issues.extend(kt_result["issues"])
 
+    cp_binding = validate_escape_point_cp_binding(escape_point) if escape_point is not None else None
+
     return {
         "passed": len(issues) == 0,
         "issues": issues,
@@ -132,4 +247,5 @@ def validate_rca_package(
         "rco_reverse_test": rco,
         "rce_reverse_test": rce,
         "kt_validation": kt_result,
+        "escape_point_cp_binding": cp_binding,
     }
