@@ -1,0 +1,99 @@
+{
+  "schema_version": "3.0",
+  "author": "David Oertel",
+  "license": "MIT",
+  "generated_at_utc": "2026-12-14T23:40:46.523436+00:00",
+  "supported_languages": [
+    "en"
+  ],
+  "branding_policy": "Clean-room generic VDA/AIAG standard templates (English only, Slate palette, zero PII, zero logos, zero macros)",
+  "templates": {
+    "risk_assessment": {
+      "file": "Automotive_Risk_Assessment_Template_EN.xlsx",
+      "language": "en",
+      "artifact_type": "risk_assessment",
+      "assigned_skill": "automotive-risk-assessment-v3",
+      "primary_sheet": "Module 1 - 5x5 Matrix",
+      "readonly_system_sheets": [],
+      "fields": {
+        "managed_by": "risk_excel_generator_v3_1.py",
+        "schema_version": "2.0",
+        "module1_sheet": "Module 1 - 5x5 Matrix",
+        "module2_sheet": "Module 2 - Occurrence & Wilson",
+        "module3_sheet": "Module 3 - Containment",
+        "module4_sheet": "Module 4 - PSCR Decision Gate",
+        "case_id": "C4",
+        "title": "C5",
+        "part_system": "G4",
+        "assessment_date": "G5",
+        "assessor_team": "C6",
+        "approval_status": "G6",
+        "dimension_rows": {
+          "People": 10,
+          "Product Function": 11,
+          "Customer Production": 12,
+          "Legal-Compliance": 13
+        }
+      },
+      "relative_path": "references/templates/Automotive_Risk_Assessment_Template_EN.xlsx",
+      "sha256": "33bfc79a9fd3a9d12b3846f5069f95be53269152cb77f6d83ddc3bc2d73fc7ee",
+      "size_bytes": 10251,
+      "sheets": [
+        "Module 1 - 5x5 Matrix",
+        "Module 2 - Occurrence & Wilson",
+        "Module 3 - Containment",
+        "Module 4 - PSCR Decision Gate"
+      ],
+      "merged_cell_safety": {
+        "Module 1 - 5x5 Matrix": [
+          "B1:H1",
+          "B2:H2",
+          "B8:H8",
+          "C4:E4",
+          "C5:E5",
+          "C6:E6",
+          "G4:H4",
+          "G5:H5",
+          "G6:H6"
+        ],
+        "Module 2 - Occurrence & Wilson": [
+          "B12:G12",
+          "B1:G1",
+          "B2:G2",
+          "B4:G4",
+          "C14:G14",
+          "C15:G15",
+          "C16:G16",
+          "C17:G17",
+          "C18:G18",
+          "C19:G19"
+        ],
+        "Module 3 - Containment": [
+          "B1:F1",
+          "B2:F2",
+          "B6:F6",
+          "C10:F10",
+          "C11:F11",
+          "C12:F12",
+          "C13:F13",
+          "C4:F4",
+          "C7:F7",
+          "C8:F8",
+          "C9:F9"
+        ],
+        "Module 4 - PSCR Decision Gate": [
+          "B1:D1",
+          "B2:D2",
+          "C10:D10",
+          "C4:D4",
+          "C5:D5",
+          "C6:D6",
+          "C7:D7",
+          "C8:D8",
+          "C9:D9"
+        ]
+      },
+      "verify_xlsx_status": "PACKAGE_CHECK_PASSED"
+    }
+  }
+}

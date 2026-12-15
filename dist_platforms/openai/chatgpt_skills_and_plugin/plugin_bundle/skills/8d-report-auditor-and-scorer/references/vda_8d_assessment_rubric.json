@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "author": "David Oertel",
+  "license": "MIT",
+  "standard": "VDA Volume 8D (2018) Two-Stage Assessment + IATF 16949 SI 20 + 21 SQE Rejection Triggers",
+  "columns_12": [
+    "General",
+    "D1",
+    "D2",
+    "D3",
+    "D4_O",
+    "D4_N",
+    "D5_O",
+    "D5_N",
+    "D6_O",
+    "D6_N",
+    "D7",
+    "D8"
+  ],
+  "basic_rule": "Unweighted OK/NOK check across all 12 columns. A single NOK column results in overall Basic = NOK.",
+  "excellence_rule": "Percentage (0..100%) across applicable excellence criteria per discipline and unweighted overall mean.",
+  "sqe_21_triggers": [
+    {"id": "SQE-01", "discipline": "D0", "trigger": "No immediate customer protection or emergency response action within 24h"},
+    {"id": "SQE-02", "discipline": "D0", "trigger": "Safety/regulatory impact unassessed or undocumented"},
+    {"id": "SQE-03", "discipline": "D1", "trigger": "No named 8D Champion / single-person 8D without cross-functional team"},
+    {"id": "SQE-04", "discipline": "D2", "trigger": "Customer symptom parroted verbatim without 5W2H / IS-IS NOT technical translation"},
+    {"id": "SQE-05", "discipline": "D2", "trigger": "Affected part numbers, lot range, or defect quantities missing"},
+    {"id": "SQE-06", "discipline": "D2", "trigger": "Measurement system capability (MSA / Gage R&R / Kappa) missing or unknown"},
+    {"id": "SQE-07", "discipline": "D3", "trigger": "Containment written in future tense instead of completed action"},
+    {"id": "SQE-08", "discipline": "D3", "trigger": "Supply-chain stock mass balance unclosed (suspect != sorted_ok + nok + scrap)"},
+    {"id": "SQE-09", "discipline": "D3", "trigger": "No verified clean point / break point batch or delivery marking"},
+    {"id": "SQE-10", "discipline": "D4", "trigger": "Human/operator error or carelessness cited as root cause without systemic cause"},
+    {"id": "SQE-11", "discipline": "D4", "trigger": "Occurrence (RCO) and Non-Detection/Escape (RCE) chains merged or escape omitted"},
+    {"id": "SQE-12", "discipline": "D4", "trigger": "Root cause asserted without physical switch-on/off verification or factual evidence"},
+    {"id": "SQE-13", "discipline": "D4", "trigger": "Reverse logic test ('Because Why N, therefore Why N-1') fails"},
+    {"id": "SQE-14", "discipline": "D5", "trigger": "Retraining / awareness briefing / work instruction reminder alone selected as corrective action"},
+    {"id": "SQE-15", "discipline": "D5", "trigger": "No 1:1 mapping from each verified root cause (RCO/RCE) to permanent corrective actions"},
+    {"id": "SQE-16", "discipline": "D5", "trigger": "No CQI-18 Poka-Yoke / error-proofing verification or PPA/PPAP trigger evaluation"},
+    {"id": "SQE-17", "discipline": "D6", "trigger": "Effectiveness claimed without post-implementation statistical proof or sample size"},
+    {"id": "SQE-18", "discipline": "D6", "trigger": "D3 containment exited before verified D6 effectiveness"},
+    {"id": "SQE-19", "discipline": "D7", "trigger": "PFMEA (Action Priority H/M/L) or Control Plan 2024 update missing"},
+    {"id": "SQE-20", "discipline": "D7", "trigger": "No horizontal read-across to similar parts, lines, plants, or OEM customers"},
+    {"id": "SQE-21", "discipline": "D8", "trigger": "No management sign-off, team recognition, or formal archived lessons learned"}
+  ],
+  "repeat_defect_vda_4_criteria": [
+    "Same part/product family and identical failure mechanism within 12-24 months",
+    "Prior corrective action failed to eliminate recurrence on target or read-across line",
+    "Inadequate systemic escape prevention (D5/D7 Control Plan gap)",
+    "Recurrence after prior formal D8 closure sign-off"
+  ]
+}

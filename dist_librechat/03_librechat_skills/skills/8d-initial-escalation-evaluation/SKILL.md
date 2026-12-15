@@ -1,11 +1,11 @@
 ---
 name: 8d-initial-escalation-evaluation
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Evaluates D0, D2, and D3 automotive escalation severity (SEV-1..4) and
-  scope (SCOPE-1..4) using escalation_rules.yaml, hard safety/line-stop overrides,
-  and Precautionary Hold against premature L0_GREEN.
+description: D0/D2/D3 automotive escalation evaluator scoring Severity (SEV-1..4)
+  x Scope (SCOPE-1..4) across L0_GREEN..L3_RED with safety overrides and Precautionary
+  Hold on missing inputs.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -32,8 +32,8 @@ standards_mapped:
 # Skill: 8d-initial-escalation-evaluation
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** AIAG-VDA FMEA (S=8/9/10), VDA PSCR, OEM CSR Escalation Tiers
 
 | Tool / Companion | Requirement | Role in Skill |

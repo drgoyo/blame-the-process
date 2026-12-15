@@ -1,11 +1,11 @@
 ---
 name: 8d-multimodal-vision-inspector
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Inspects damage photos, microsections, GD&T drawings, schematic flows,
-  and plots with lossless quadrant crops and strict separation between VERIFIED VISUAL_OBSERVATION
-  and linked DERIVED_HYPOTHESIS.
+description: Multimodal defect photo, microsection, GD&T drawing & plot inspector
+  with lossless 2x2 crops, unreadable flags, and strict VISUAL_OBSERVATION vs. DERIVED_HYPOTHESIS
+  separation.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -31,8 +31,8 @@ standards_mapped:
 # Skill: 8d-multimodal-vision-inspector
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** VDA Field Failure Analysis, AIAG CQI-20, OWASP LLM01:2026
 
 | Tool / Companion | Requirement | Role in Skill |

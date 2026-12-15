@@ -1,0 +1,115 @@
+schema_version: "1.0"
+author: "David Oertel"
+license: "MIT"
+standard_basis:
+  - "AIAG-VDA FMEA (S=10 Safety, S=9 Regulatory/Homologation/Special Characteristic, S=8 Functional Loss)"
+  - "VDA PSCR / ISO 31000 (Product Safety, Recalls & Field Campaigns)"
+  - "OEM Severity Frameworks (Toyota Delta-QPR S/R/E, European OEM Supplier Priority Escalation, MB Q-H:ELP, Tier-1 8D Plus)"
+  - "VDA Repeat Defect Criteria (4 criteria)"
+
+severity_scale:
+  SEV-1:
+    label: "Low / Cosmetic / Minor"
+    fmea_s_range: "1-4"
+    criteria: "Cosmetic or minor deviation without functional, regulatory, or safety impact."
+  SEV-2:
+    label: "Moderate / Degradation"
+    fmea_s_range: "5-7"
+    criteria: "Performance degradation, NVH/noise, assembly difficulty, or non-critical customer dissatisfaction."
+  SEV-3:
+    label: "High / Functional Loss / OEM Escalation Program"
+    fmea_s_range: "8"
+    criteria: "Loss of primary function, vehicle immobilization / breakdown, repeat defect (VDA 4 criteria), European OEM Priority Escalation, MB Q-H:ELP, or Toyota Delta-QPR E."
+  SEV-4:
+    label: "Critical / Safety or Regulatory"
+    fmea_s_range: "9-10"
+    criteria: "Safety risk (S=10, Toyota S), Regulatory/Homologation non-compliance (S=9, Toyota R), or People Risk HIGH/VERY_HIGH."
+
+scope_scale:
+  SCOPE-1:
+    label: "Contained Internal / Single Lot"
+    criteria: "Isolated single lot or internal containment; clean point verified; unallocated == 0; no transit/field exposure."
+  SCOPE-2:
+    label: "Plant & Single OEM Warehouse"
+    criteria: "Multiple lots or single OEM warehouse/consignment; clean point active; low sorting scrap (< 5%)."
+  SCOPE-3:
+    label: "Transit / Line-Stop Risk / Unallocated Balance"
+    criteria: "Active transit/OEM line-stop risk, unallocated quantity > 0, missing clean point, or sorting scrap >= 5%."
+  SCOPE-4:
+    label: "Field / Dealer / Spare Parts or Multi-OEM Spillover"
+    criteria: "Confirmed or suspected field/dealer/aftermarket exposure OR multi-OEM spillover (> 1 OEM per VDA PSCR)."
+
+matrix_default:
+  SEV-1: {SCOPE-1: L0_GREEN, SCOPE-2: L0_GREEN, SCOPE-3: L1_YELLOW, SCOPE-4: L2_ORANGE}
+  SEV-2: {SCOPE-1: L0_GREEN, SCOPE-2: L1_YELLOW, SCOPE-3: L2_ORANGE, SCOPE-4: L2_ORANGE}
+  SEV-3: {SCOPE-1: L1_YELLOW, SCOPE-2: L2_ORANGE, SCOPE-3: L2_ORANGE, SCOPE-4: L3_RED}
+  SEV-4: {SCOPE-1: L2_ORANGE, SCOPE-2: L3_RED, SCOPE-3: L3_RED, SCOPE-4: L3_RED}
+
+hard_overrides:
+  - rule_id: "OVR-01_SAFETY_OR_REGULATORY_FIELD_OR_MULTI_OEM"
+    condition: "safety_regulatory_risk == true and (field_exposure == true or multi_oem_impact == true)"
+    min_tier: "L3_RED"
+    reason: "Safety or regulatory risk combined with field exposure or multi-OEM spillover (VDA PSCR escalation)."
+  - rule_id: "OVR-02_SAFETY_OR_REGULATORY_ANY"
+    condition: "safety_regulatory_risk == true"
+    min_tier: "L2_ORANGE"
+    reason: "Safety or regulatory relevance (FMEA S=9/10) requires minimum L2_ORANGE plus PSCR safety review."
+  - rule_id: "OVR-03_LINE_STOP_OR_HIGH_TRANSIT_SCRAP"
+    condition: "line_stop_risk == true or (transit_exposure == true and (unallocated_qty > 0 or sorting_scrap_pct >= 5.0))"
+    min_tier: "L2_ORANGE"
+    reason: "Customer line-stop risk or unallocated transit stock / elevated sorting scrap rate (>= 5%)."
+  - rule_id: "OVR-04_REPEAT_DEFECT_OR_OEM_ESCALATION"
+    condition: "repeat_defect == true or oem_escalation_program == true"
+    min_tier: "L2_ORANGE"
+    reason: "Repeat defect (VDA criteria) or active OEM escalation program (OEM Priority Escalation / Q-H:ELP / Delta-QPR)."
+
+precautionary_rules:
+  critical_fields:
+    - "safety_regulatory_risk"
+    - "field_exposure"
+    - "multi_oem_impact"
+    - "clean_point"
+  min_tier_if_any_missing: "L1_YELLOW"
+  min_tier_if_safety_unknown: "L2_ORANGE"
+
+tiers:
+  L0_GREEN:
+    required_sla: "Standard SLA (Regular 8D / 24h D3)"
+    notify_roles:
+      plant_ops: ["8D Team Lead", "Local Quality Engineer"]
+      corporate_quality_pscr: []
+      customer_alert: "Standard OEM portal response"
+    recommended_next: ["8d-case-core"]
+  L1_YELLOW:
+    required_sla: "< 24 h"
+    notify_roles:
+      plant_ops: ["8D Team Lead", "Plant Quality Lead", "Production Manager"]
+      corporate_quality_pscr: ["Divisional Quality Lead (Info)"]
+      customer_alert: "Initial status update within 24 h (Clock 1)"
+    recommended_next: ["8d-case-core", "Internal Spec RAG (optional)", "8d-vda-aiag-excel-suite (qa)"]
+  L2_ORANGE:
+    required_sla: "< 4 h"
+    notify_roles:
+      plant_ops: ["Plant Manager", "Plant Quality Lead", "Plant PSCR Officer", "Logistics / Supply Chain"]
+      corporate_quality_pscr: ["VP Quality / Corporate QM", "Corporate PSCR Group"]
+      customer_alert: "Active customer alert and 100% containment status < 4 h"
+    recommended_next:
+      - "automotive-risk-assessment-v3"
+      - "8d-vda-aiag-excel-suite (qa)"
+      - "Internal Spec RAG (optional)"
+      - "8d-fmea-cp-ppf-advisor"
+      - "8d-vda63-process-auditor"
+      - "pptx-brand-skill (optional executive escalation deck)"
+  L3_RED:
+    required_sla: "< 2 h"
+    notify_roles:
+      plant_ops: ["Plant Manager", "Plant Quality Lead", "Plant PSCR Officer", "Site Legal / Compliance"]
+      corporate_quality_pscr: ["Corporate PSCR Group", "Recall Management Team (RMT)", "Executive Management / VP Quality"]
+      customer_alert: "Immediate OEM / customer safety escalation (< 2 h) pending PSCR/RMT sign-off"
+    recommended_next:
+      - "automotive-risk-assessment-v3 (Mandatory PSCR Gate)"
+      - "8d-vda-aiag-excel-suite (qa)"
+      - "Internal Spec RAG (optional)"
+      - "8d-fmea-cp-ppf-advisor"
+      - "8d-vda63-process-auditor (fresh-chat audit recommended)"
+      - "pptx-brand-skill (optional executive escalation deck)"

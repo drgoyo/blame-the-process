@@ -1,11 +1,11 @@
 ---
 name: automotive-risk-assessment-v3
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Executes 4-module Automotive Risk Assessment v3.1 (5x5 Matrix without
-  quantity lock, FMEA_ORDINAL_ONLY probability chains, disjoint containment mass balance,
-  95% Wilson lower bound, PSCR gate) into verified Excel.
+description: 4-module Automotive Risk Assessment v3.1 (5x5 matrix without N0 lock,
+  FMEA_ORDINAL_ONLY guard, disjoint containment balance, 95% Wilson cap, PSCR gate)
+  exported to clean .xlsx.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -29,8 +29,8 @@ standards_mapped:
 # Skill: automotive-risk-assessment-v3
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** ISO 31000, VDA PSCR, AIAG-VDA FMEA 2019
 
 | Tool / Companion | Requirement | Role in Skill |

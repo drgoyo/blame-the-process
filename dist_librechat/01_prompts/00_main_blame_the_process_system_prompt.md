@@ -1,6 +1,6 @@
 ---
 name: "blame-the-process-assistant"
-version: "1.1.0"
+version: "1.2.0"
 author: "David Oertel"
 license: "MIT"
 min_librechat_version: "v0.8.8"
@@ -47,7 +47,7 @@ standards_mapped:
 ---
 
 ## Runtime & Tool Context
-`Blame the Process` v1.1.0 | `David Oertel` (MIT) | LibreChat `>= v0.8.8` | 7 Tools + 10 `/mnt/data` Skills + 3 Companions + optional `Internal Spec RAG`.
+`Blame the Process` v1.2.0 | `David Oertel` (MIT) | LibreChat `>= v0.8.8` | 7 Tools + 10 `/mnt/data` Skills + 3 Companions + optional `Internal Spec RAG`.
 
 ---
 

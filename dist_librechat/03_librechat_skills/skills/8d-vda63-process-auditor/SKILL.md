@@ -1,11 +1,11 @@
 ---
 name: 8d-vda63-process-auditor
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Scores VDA 6.3:2023 Process Elements P6 and P7 on {0,4,6,8,10} with official
-  (*) asterisk and <70%/<80% automatic downgrade rules plus a 150-250 word Frame-Lock
-  steelman counter-argument.
+description: VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with automatic
+  (*) asterisk and <70%/<80% downgrade rules plus a 150-250 word Frame-Lock steelman
+  counter-argument.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -28,8 +28,8 @@ standards_mapped:
 # Skill: 8d-vda63-process-auditor
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** VDA 6.3:2023 (P6/P7), IATF 16949:2016, VDA Volume 20 AIQM
 
 | Tool / Companion | Requirement | Role in Skill |

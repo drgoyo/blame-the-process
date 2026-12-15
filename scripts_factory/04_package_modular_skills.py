@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Generate SKILL.md manifests, assemble all 10 modular LibreChat skills, pack 10 + 1 ZIPs, and validate.
+"""Generate agentskills.io-compliant SKILL.md manifests, assemble all 10 modular skills, pack 10 + 1 ZIPs, and validate.
+
+Enforces the strict cross-platform agentskills.io intersection (LibreChat, Google Gemini Skills,
+OpenAI ChatGPT Skills/Plugins & Codex CLI, Anthropic Claude Custom Skills & Claude Code, Open WebUI >= v0.12.0):
+- `name`: 1-64 chars, `^[a-z0-9]+(-[a-z0-9]+)*$`, matches folder name, never contains "claude" or "anthropic".
+- `description`: strictly `<= 200` characters with primary semantic triggers in the first 90 characters.
+- `SKILL.md`: body `<= 500` lines, clean `scripts/` and `references/` in every skill, zero hidden/compiled files or symlinks.
 
 Author: David Oertel
 License: MIT
@@ -7,6 +13,8 @@ License: MIT
 
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +26,7 @@ import yaml
 
 AUTHOR = "David Oertel"
 LICENSE = "MIT"
+SKILL_VERSION = "1.2.0"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = REPO_ROOT / "dist_librechat"
@@ -36,10 +45,15 @@ FEATURES_CODE = [
     "Stateful Code Sessions - Conversation Workspace (>= v0.8.8)",
 ]
 
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+EXCLUDED_FILE_NAMES = frozenset({".DS_Store", "Thumbs.db"})
+EXCLUDED_PARTS = frozenset({"__pycache__", "__MACOSX", ".pytest_cache"})
+EXCLUDED_SUFFIXES = frozenset({".pyc", ".pyo", ".pyd"})
+
 SKILL_SPECS: list[dict[str, Any]] = [
     {
         "name": "8d-case-core",
-        "description": "Manages active automotive 8D case state (/mnt/data/case_kb_master.json), mathematically verified 100% TOC/file/user-input context capture, Two-Pass Navigation Maps, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX XML exports.",
+        "description": "8D case state, 100% TOC/file/user-input intake & quality gates in /mnt/data/case_kb_master.json; Two-Pass Nav-Maps, numeric fidelity, 30s briefings, 6M blindspots, and QDX XML.",
         "standards_mapped": ["IATF 16949:2016 (10.2.3)", "VDA Volume 8D (2018)", "VDA Volume 7 QDX", "OWASP LLM01:2026"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run case_kb_manager.py, intake_toc_and_context.py, slice_reader.py, and verify_fidelity.py in /mnt/data."},
@@ -73,7 +87,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-initial-escalation-evaluation",
-        "description": "Evaluates D0, D2, and D3 automotive escalation severity (SEV-1..4) and scope (SCOPE-1..4) using escalation_rules.yaml, hard safety/line-stop overrides, and Precautionary Hold against premature L0_GREEN.",
+        "description": "D0/D2/D3 automotive escalation evaluator scoring Severity (SEV-1..4) x Scope (SCOPE-1..4) across L0_GREEN..L3_RED with safety overrides and Precautionary Hold on missing inputs.",
         "standards_mapped": ["AIAG-VDA FMEA (S=8/9/10)", "VDA PSCR", "OEM CSR Escalation Tiers"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run escalation_evaluator.py against case_kb_master.json and escalation_rules.yaml."},
@@ -105,7 +119,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-multimodal-vision-inspector",
-        "description": "Inspects damage photos, microsections, GD&T drawings, schematic flows, and plots with lossless quadrant crops and strict separation between VERIFIED VISUAL_OBSERVATION and linked DERIVED_HYPOTHESIS.",
+        "description": "Multimodal defect photo, microsection, GD&T drawing & plot inspector with lossless 2x2 crops, unreadable flags, and strict VISUAL_OBSERVATION vs. DERIVED_HYPOTHESIS separation.",
         "standards_mapped": ["VDA Field Failure Analysis", "AIAG CQI-20", "OWASP LLM01:2026"],
         "required_tools": [
             {"tool": "vision", "purpose": "Inspect defect images, microsections, schematics, and crops visually."},
@@ -138,7 +152,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-rca-ishikawa-5why",
-        "description": "Validates 6M Ishikawa evidence governance, Kepner-Tregoe IS/IS-NOT distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic chains, and Automotive Engineering Slate Mermaid RCA/FTA diagrams.",
+        "description": "D4 root cause validator for 6M Ishikawa governance, Kepner-Tregoe IS/IS-NOT distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic checks, and Slate Mermaid RCA/FTA diagrams.",
         "standards_mapped": ["IATF 16949:2016 (10.2.3)", "AIAG CQI-20", "VDA Volume 8D"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run rca_validator.py and mermaid_8d.py for deterministic RCA and diagram checks."},
@@ -169,7 +183,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-stats-and-msa",
-        "description": "Executes deterministic automotive quality statistics (MSA Type 1, VDA 5 Gage R&R, Cohen's Kappa, SPC + Shapiro-Wilk, Welch-t/MWU/Levene, Fisher Exact, Benjamini-Hochberg FDR, c=0 Binomial & Hypergeometric sampling).",
+        "description": "Zero-LLM-Math automotive statistics: MSA Type 1 (Cg/Cgk), VDA 5 Gage R&R, Cohen's Kappa, SPC (Cp/Cpk) + Shapiro-Wilk, Welch/MWU/Fisher/FDR, and c=0 Binomial/Hypergeometric plans.",
         "standards_mapped": ["VDA Volume 5 (2021)", "AIAG MSA 4th Ed.", "AIAG-VDA SPC (2026)", "IATF 16949 SI 20"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Execute stats_8d.py calculations inside /mnt/data (Zero-LLM-Math)."},
@@ -200,7 +214,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-fmea-cp-ppf-advisor",
-        "description": "Computes AIAG-VDA 2019 FMEA Action Priority (H/M/L - never RPN), checks AIAG Control Plan 2024 completeness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and screens VDA Volume 2 PPA / PPAP triggers.",
+        "description": "AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), AIAG Control Plan 2024 readiness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and VDA Volume 2 PPA / PPAP trigger checks.",
         "standards_mapped": ["AIAG-VDA FMEA (2019)", "AIAG Control Plan (1st Ed. 2024)", "VDA Volume 2 PPA (7th Ed. 2026)", "IEC 82079-1 SAFE"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run fmea_ap_engine.py deterministically for AP lookup, CP 2024 readiness, and PPA triggers."},
@@ -230,7 +244,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-report-auditor-and-scorer",
-        "description": "Audits internal drafts or incoming supplier 8D reports deterministically across 12 VDA Volume 8D columns (Basic OK/NOK + Excellence %) and 21 SQE rejection triggers.",
+        "description": "Supplier & internal 8D report auditor scoring all 12 VDA Volume 8D columns (Basic OK/NOK where 1 NOK = overall NOK + Excellence %) and screening 21 OEM SQE rejection triggers.",
         "standards_mapped": ["VDA Volume 8D (2018)", "IATF 16949 SI 20", "Automotive SQE Rejection Criteria"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run audit_8d_report.py against references/vda_8d_assessment_rubric.json."},
@@ -261,7 +275,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-vda63-process-auditor",
-        "description": "Scores VDA 6.3:2023 Process Elements P6 and P7 on {0,4,6,8,10} with official (*) asterisk and <70%/<80% automatic downgrade rules plus a 150-250 word Frame-Lock steelman counter-argument.",
+        "description": "VDA 6.3:2023 P6 & P7 process auditor scoring {0,4,6,8,10} with automatic (*) asterisk and <70%/<80% downgrade rules plus a 150-250 word Frame-Lock steelman counter-argument.",
         "standards_mapped": ["VDA 6.3:2023 (P6/P7)", "IATF 16949:2016", "VDA Volume 20 AIQM"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run vda63_scorer.py deterministically on P6/P7 question evaluations."},
@@ -291,7 +305,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "8d-vda-aiag-excel-suite",
-        "description": "Generates verified English VDA/AIAG standard .xlsx deliverables (2-sheet 8D Report + Attachments with proportional images, 3-Legged 5-Why, 6M Ishikawa Matrix, Quality Alert) validated by verify_xlsx().",
+        "description": "English VDA/AIAG .xlsx report generator (2-sheet 8D Report + Attachments with proportional PNGs, 3-Legged 5-Why, 6M Ishikawa, Quality Alert) verified via OOXML verify_xlsx().",
         "standards_mapped": ["VDA Volume 8D (2018)", "AIAG CQI-20", "OOXML Integrity Standard"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Run export_8d_suite.py in /mnt/data to build and OOXML-verify Excel outputs."},
@@ -327,7 +341,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "automotive-risk-assessment-v3",
-        "description": "Executes 4-module Automotive Risk Assessment v3.1 (5x5 Matrix without quantity lock, FMEA_ORDINAL_ONLY probability chains, disjoint containment mass balance, 95% Wilson lower bound, PSCR gate) into verified Excel.",
+        "description": "4-module Automotive Risk Assessment v3.1 (5x5 matrix without N0 lock, FMEA_ORDINAL_ONLY guard, disjoint containment balance, 95% Wilson cap, PSCR gate) exported to clean .xlsx.",
         "standards_mapped": ["ISO 31000", "VDA PSCR", "AIAG-VDA FMEA 2019"],
         "required_tools": [
             {"tool": "execute_code", "purpose": "Execute risk_excel_generator_v3_1.py / run_risk_agent.py and verify_xlsx()."},
@@ -359,10 +373,39 @@ SKILL_SPECS: list[dict[str, Any]] = [
 ]
 
 
+def _validate_agentskills_spec(name: str, description: str, body: str) -> None:
+    if not (1 <= len(name) <= 64) or not SKILL_NAME_RE.match(name):
+        raise ValueError(f"Invalid agentskills.io skill name {name!r}")
+    if "claude" in name or "anthropic" in name:
+        raise ValueError(f"Skill name {name!r} must never contain 'claude' or 'anthropic'")
+    if len(description) > 200:
+        raise ValueError(f"Skill {name!r} description length {len(description)} exceeds 200-char agentskills.io limit")
+    line_count = len(body.splitlines())
+    if line_count > 500:
+        raise ValueError(f"Skill {name!r} SKILL.md body {line_count} lines exceeds 500-line agentskills.io limit")
+
+
+def _render_quick_reference_md(spec: dict[str, Any]) -> str:
+    scripts_md = "\n".join(f"- `scripts/{s}`" for s in spec["scripts"]) or "- *(No bundled scripts)*"
+    refs_md = "\n".join(f"- `references/{r}`" for r in ["quick_reference.md", *spec["refs"]])
+    tpl_md = "\n".join(f"- `references/templates/{t}`" for t in spec["templates"])
+    if tpl_md:
+        refs_md = f"{refs_md}\n{tpl_md}"
+    standards_md = ", ".join(spec["standards_mapped"])
+    return (
+        f"# Quick Reference - `{spec['name']}` (v{SKILL_VERSION})\n\n"
+        f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}` | **Standard:** `agentskills.io`\n"
+        f"- **Normative Scope:** {standards_md}\n"
+        f"- **Summary:** {spec['description']}\n\n"
+        f"## Bundled Scripts\n{scripts_md}\n\n"
+        f"## Bundled References & Templates\n{refs_md}\n"
+    )
+
+
 def _render_skill_md(spec: dict[str, Any]) -> str:
     fm = {
         "name": spec["name"],
-        "version": "1.1.0",
+        "version": SKILL_VERSION,
         "author": AUTHOR,
         "license": LICENSE,
         "description": spec["description"],
@@ -385,14 +428,15 @@ def _render_skill_md(spec: dict[str, Any]) -> str:
     )
     checklist_md = "\n".join(f"- [ ] {item}" for item in spec["checklist"])
     workflow_md = "\n".join(f"{idx}. {step}" for idx, step in enumerate(spec["workflow"], start=1))
-    constraints_md = "\n".join(f"- **{c.split(' ', 1)[0]}** {c.split(' ', 1)[1]}" if " " in c else f"- {c}" for c in spec["constraints"])
+    constraints_md = "\n".join(
+        f"- **{c.split(' ', 1)[0]}** {c.split(' ', 1)[1]}" if " " in c else f"- {c}" for c in spec["constraints"]
+    )
 
-    return (
-        f"---\n{yaml_block}\n---\n\n"
+    body = (
         f"# Skill: {spec['name']}\n\n"
         f"## Runtime & Tool Context\n"
-        f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}`\n"
-        f"- **LibreChat Compatibility:** Minimum `{MIN_LIBRECHAT_VERSION}` | Recommended `{REC_LIBRECHAT_VERSION}`\n"
+        f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}` | **Version:** `{SKILL_VERSION}`\n"
+        f"- **Platform Standard:** `agentskills.io` (LibreChat `{MIN_LIBRECHAT_VERSION}+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)\n"
         f"- **Standards Mapped:** {', '.join(spec['standards_mapped'])}\n\n"
         f"| Tool / Companion | Requirement | Role in Skill |\n"
         f"| :--- | :--- | :--- |\n"
@@ -403,15 +447,22 @@ def _render_skill_md(spec: dict[str, Any]) -> str:
         f"## Workflow\n{workflow_md}\n\n"
         f"## Hard Constraints\n{constraints_md}\n"
     )
+    _validate_agentskills_spec(spec["name"], spec["description"], body)
+    return f"---\n{yaml_block}\n---\n\n{body}"
 
 
 def _render_all_in_one_skill_md() -> str:
+    aio_name = "blame-the-process-all-in-one"
+    aio_desc = (
+        "All-in-one automotive 8D & Risk Assessment v3.1 skill bundling 100% TOC/file intake, vision, "
+        "statistics, FMEA/8D/VDA 6.3 audits, and verified VDA/AIAG .xlsx exports in /mnt/data."
+    )
     fm = {
-        "name": "blame-the-process-all-in-one",
-        "version": "1.1.0",
+        "name": aio_name,
+        "version": SKILL_VERSION,
         "author": AUTHOR,
         "license": LICENSE,
-        "description": "Combined all-in-one LibreChat skill bundling all 10 modular automotive 8D, 100% TOC/file/user-input capture, vision, statistics, VDA/AIAG FMEA/8D/6.3 audit, Excel export, and Risk Assessment v3.1 engines for single-slot LibreChat deployments.",
+        "description": aio_desc,
         "min_librechat_version": MIN_LIBRECHAT_VERSION,
         "recommended_librechat_version": REC_LIBRECHAT_VERSION,
         "librechat_features_required": FEATURES_CODE,
@@ -439,16 +490,15 @@ def _render_all_in_one_skill_md() -> str:
     yaml_block = yaml.safe_dump(fm, sort_keys=False, allow_unicode=False).strip()
     skills_list = "\n".join(f"- **{s['name']}:** {s['description']}" for s in SKILL_SPECS)
 
-    return (
-        f"---\n{yaml_block}\n---\n\n"
+    body = (
         f"# Blame the Process - All-in-One Automotive 8D & Risk Skill\n\n"
         f"## Runtime & Tool Context\n"
-        f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}`\n"
+        f"- **Author:** `{AUTHOR}` | **License:** `{LICENSE}` | **Version:** `{SKILL_VERSION}`\n"
         f"- **LibreChat Compatibility:** Minimum `{MIN_LIBRECHAT_VERSION}` | Recommended `{REC_LIBRECHAT_VERSION}`\n"
         f"- **Deployment Mode:** Single-slot fallback bundle combining all 10 modular skills (prefer the 10 individual ZIPs for maximum Progressive Disclosure efficiency).\n\n"
         f"## Bundled Capabilities\n{skills_list}\n\n"
         f"## Required Execution Checklist\n"
-        f"- [ ] Maintain `/mnt/data/case_kb_master.json` as Single Source of Truth with SHA-256 registration.\n"
+        f"- [ ] Maintain `/mnt/data/case_kb_master.json` as Single Source of Truth with SHA-256 & 100% TOC/Fidelity/Ledger verification.\n"
         f"- [ ] Enforce Zero-LLM-Math (`Calculator`, `Wolfram`, `stats_8d.py`, `risk_excel_generator_v3_1.py`).\n"
         f"- [ ] Enforce 100% English `.xlsx` exports via `verify_xlsx() == PACKAGE_CHECK_PASSED`.\n"
         f"- [ ] Keep all release, PPA, escalation, and D8 decisions strictly `PENDING_HUMAN_REVIEW`.\n\n"
@@ -456,16 +506,32 @@ def _render_all_in_one_skill_md() -> str:
         f"- **MUST** reject operator/human error alone without systemic cause (Process before People).\n"
         f"- **MUST NEVER** query active uploaded files solely through File Search or execute runtime pip installs.\n"
     )
+    _validate_agentskills_spec(aio_name, aio_desc, body)
+    return f"---\n{yaml_block}\n---\n\n{body}"
 
 
-def _zip_directory(src_dir: Path, zip_path: Path, arc_prefix: str) -> None:
+def is_clean_archive_path(file_path: Path) -> bool:
+    if file_path.is_symlink():
+        raise ValueError(f"Symlink forbidden in agentskills.io package: {file_path}")
+    if any(part in EXCLUDED_PARTS for part in file_path.parts):
+        return False
+    if file_path.name in EXCLUDED_FILE_NAMES or file_path.name.startswith("._"):
+        return False
+    if file_path.suffix.lower() in EXCLUDED_SUFFIXES:
+        return False
+    return True
+
+
+def zip_directory_clean(src_dir: Path, zip_path: Path, arc_prefix: str) -> None:
     if zip_path.exists():
         zip_path.unlink()
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(src_dir.rglob("*")):
-            if file_path.is_file() and "__pycache__" not in file_path.parts:
+            if file_path.is_symlink():
+                raise ValueError(f"Symlink forbidden in agentskills.io package: {file_path}")
+            if file_path.is_file() and is_clean_archive_path(file_path):
                 rel = file_path.relative_to(src_dir)
-                zf.write(file_path, arcname=str(Path(arc_prefix) / rel))
+                zf.write(file_path, arcname=(Path(arc_prefix) / rel).as_posix())
 
 
 def build_all() -> None:
@@ -476,10 +542,8 @@ def build_all() -> None:
         shutil.rmtree(SKILLS_OUT)
     SKILLS_OUT.mkdir(parents=True, exist_ok=True)
 
-    # Ensure All-in-One SKILL.md exists at SKILLS_BASE/SKILL.md
     (SKILLS_BASE / "SKILL.md").write_text(_render_all_in_one_skill_md(), encoding="utf-8")
 
-    # Assemble all 10 modular skill directories and individual ZIPs
     for spec in SKILL_SPECS:
         name = spec["name"]
         sdir = SKILLS_OUT / name
@@ -492,46 +556,51 @@ def build_all() -> None:
             for script_name in spec["scripts"]:
                 shutil.copy2(SCRIPTS_SRC / script_name, sdir / "scripts" / script_name)
 
-        if spec["refs"] or spec["templates"]:
-            (sdir / "references").mkdir(parents=True, exist_ok=True)
-            for ref_name in spec["refs"]:
-                if ref_name == "template_registry.json":
-                    import json
+        # Guarantee every agentskills.io skill has a clean references/ folder
+        (sdir / "references").mkdir(parents=True, exist_ok=True)
+        (sdir / "references" / "quick_reference.md").write_text(_render_quick_reference_md(spec), encoding="utf-8")
 
-                    reg = json.loads((REFS_SRC / ref_name).read_text(encoding="utf-8"))
-                    reg["templates"] = {
-                        k: v
-                        for k, v in reg.get("templates", {}).items()
-                        if v.get("assigned_skill") == name
-                    }
-                    (sdir / "references" / ref_name).write_text(
-                        json.dumps(reg, indent=2) + "\n", encoding="utf-8"
-                    )
-                else:
-                    shutil.copy2(REFS_SRC / ref_name, sdir / "references" / ref_name)
+        for ref_name in spec["refs"]:
+            if ref_name == "template_registry.json":
+                reg = json.loads((REFS_SRC / ref_name).read_text(encoding="utf-8"))
+                reg["templates"] = {
+                    k: v
+                    for k, v in reg.get("templates", {}).items()
+                    if v.get("assigned_skill") == name
+                }
+                (sdir / "references" / ref_name).write_text(
+                    json.dumps(reg, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+                )
+            else:
+                shutil.copy2(REFS_SRC / ref_name, sdir / "references" / ref_name)
+
         if spec["templates"]:
             (sdir / "references" / "templates").mkdir(parents=True, exist_ok=True)
             for tpl_name in spec["templates"]:
                 shutil.copy2(TEMPLATES_SRC / tpl_name, sdir / "references" / "templates" / tpl_name)
 
         zip_path = SKILLS_BASE / f"{name}.zip"
-        _zip_directory(sdir, zip_path, arc_prefix=name)
+        zip_directory_clean(sdir, zip_path, arc_prefix=name)
 
-    # Pack clean All-in-One ZIP
     aio_zip = SKILLS_BASE / "blame-the-process-all-in-one-skill.zip"
     if aio_zip.exists():
         aio_zip.unlink()
     with zipfile.ZipFile(aio_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         root_prefix = Path("blame-the-process-all-in-one")
-        zf.write(SKILLS_BASE / "SKILL.md", arcname=str(root_prefix / "SKILL.md"))
-        zf.write(DIST_LICENSE, arcname=str(root_prefix / "LICENSE"))
+        zf.write(SKILLS_BASE / "SKILL.md", arcname=(root_prefix / "SKILL.md").as_posix())
+        zf.write(DIST_LICENSE, arcname=(root_prefix / "LICENSE").as_posix())
         for folder in (SCRIPTS_SRC, REFS_SRC):
             for fpath in sorted(folder.rglob("*")):
-                if fpath.is_file() and "__pycache__" not in fpath.parts:
+                if fpath.is_file() and is_clean_archive_path(fpath):
                     rel = fpath.relative_to(SKILLS_BASE)
-                    zf.write(fpath, arcname=str(root_prefix / rel))
+                    zf.write(fpath, arcname=(root_prefix / rel).as_posix())
 
-    print(f"Packaged {len(SKILL_SPECS)} modular skill ZIPs + 1 All-in-One ZIP under {SKILLS_BASE}")
+    total_desc_chars = sum(len(s["description"]) for s in SKILL_SPECS)
+    max_desc_chars = max(len(s["description"]) for s in SKILL_SPECS)
+    print(
+        f"Packaged {len(SKILL_SPECS)} agentskills.io modular ZIPs + 1 All-in-One ZIP "
+        f"(max_desc={max_desc_chars} <= 200, total_desc={total_desc_chars} <= 2200) under {SKILLS_BASE}"
+    )
 
 
 if __name__ == "__main__":

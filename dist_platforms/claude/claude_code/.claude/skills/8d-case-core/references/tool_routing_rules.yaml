@@ -1,0 +1,161 @@
+schema_version: "4.1"
+author: "David Oertel"
+license: "MIT"
+min_librechat_version: "v0.8.8"
+recommended_librechat_version: "v0.8.9"
+zero_llm_math: true
+
+language_policy:
+  chat_language: "Always mirror the user's current language (EN default; DE, RO, ES, FR supported on user turn)."
+  excel_export_languages: ["en"]
+  export_rule: "Standard VDA/AIAG Excel templates are exported strictly in clean Engineering English ('en')."
+
+tools:
+  calculator:
+    level: L1
+    use_for:
+      - ppm_calculation
+      - scrap_percentage
+      - d3_containment_quick_balance
+      - sla_day_delta
+    forbidden_for:
+      - tabular_file_parsing
+      - complex_statistics
+
+  wolfram:
+    level: L2_L3
+    tisax_anonymization_required: true
+    use_for:
+      - symbolic_math
+      - c0_binomial_hypergeometric_crosscheck
+      - weibull_and_confidence_intervals
+      - physics_material_unit_conversions
+    forbidden_for:
+      - customer_names
+      - part_numbers
+      - confidential_measurements
+      - pii
+
+  code_interpreter:
+    level: L2_L4
+    workspace: "/mnt/data"
+    offline_only: true
+    use_for:
+      - active_case_100pct_ingestion
+      - intake_toc_and_two_pass_navigation_map
+      - verify_fidelity_numeric_invariance_and_coverage
+      - slice_reader_atomic_unit_consumption
+      - user_inputs_ledger_100pct_consumer_gate
+      - initial_escalation_evaluation
+      - case_briefing_generation
+      - multimodal_vision_evidence_ingestion
+      - rca_ishikawa_5why_validation
+      - vda_8d_report_audit_scoring
+      - automotive_statistics_stats_8d
+      - vda_aiag_2sheet_excel_export
+      - risk_assessment_v3_1_export
+      - fmea_ap_and_cp_2024_redline
+      - vda63_process_audit_scoring
+    forbidden_for:
+      - external_web_calls
+      - runtime_pip_install
+
+  file_search:
+    level: L1_L4
+    kb_file_count: 20
+    chunk_size: 1500
+    navigation_index: "00_kb_navigation_index.json"
+    use_tag_queries: true
+    recommended_query_tags:
+      - "two-clocks-rule pre-8d-triage"
+      - "100pct-toc-and-user-ledger master-compendium"
+      - "oem-csr deadlines sqe-triggers"
+      - "pscr product-safety risk-assessment"
+      - "cqi-18 poka-yoke red-rabbit"
+      - "partner-ux anti-sycophancy"
+    forbidden_for:
+      - active_case_file_analysis
+      - arithmetic
+
+  web_search:
+    level: L2_L4
+    tisax_anonymization_required: true
+    use_for:
+      - iatf_16949_sanctioned_interpretations
+      - iso_9001_2026_11_updates
+      - oem_csr_updates
+      - kba_nhtsa_public_recalls
+      - public_material_standards
+    forbidden_for:
+      - customer_names
+      - part_numbers
+      - drawings
+      - measurement_data
+      - internal_claim_ids
+
+  ask_user_question:
+    level: L1_L4
+    max_options: 3
+    use_for:
+      - pre8d_container_confirmation
+      - d3_containment_exit_criterion
+      - d5_poka_yoke_option_selection
+      - output_format_excel_vs_pptx_vs_docx
+    forbidden_for:
+      - interrogation_mode_or_clippy_spam
+
+  artifacts:
+    level: L1_L4
+    allow_share_artifacts: true
+    tisax_share_notice: "Before sharing any artifact link, verify TISAX confidentiality and OEM approval."
+    use_for:
+      - live_mermaid_ishikawa_fta_schematics
+      - case_briefing_preview
+      - 8d_one_pager_and_audit_scorecard
+
+optional_companion_skills:
+  rethink-context:
+    activate_when:
+      - d4_dead_end_or_frame_lock_or_beautiful_8d_suspicion
+      - d5_solution_tradeoff_poka_yoke_vs_cycle_time_or_cost
+      - critical_pre_d8_premortem_or_sensitive_escalation_communication
+    do_not_activate_when:
+      - simple_l1_standard_case
+      - pure_calculation_or_export_task
+      - urgent_24h_d3_containment_pressure
+  pptx-brand-skill:
+    activate_when:
+      - management_or_executive_escalation_deck_l2_l3
+      - two_page_8d_management_summary_deck
+      - oem_status_review_meeting
+      - d8_lessons_learned_presentation
+    data_source: "/mnt/data/case_kb_master.json + charts + vision_crops (100% traceability)"
+  docx-brand-skill:
+    activate_when:
+      - formal_lab_or_damaged_part_analysis_report
+      - complaint_rejection_letter
+      - customer_statement_or_escalation_memo
+      - sorting_or_rework_work_instruction
+      - vda63_or_8d_audit_report
+    data_source: "/mnt/data/case_kb_master.json (strict [MISSING_DATA] fidelity)"
+
+optional_subagents:
+  internal_spec_rag:
+    display_name: "Internal Spec RAG"
+    mandatory: false
+    share_files: false
+    use_for: ["D2 Spec-vs-Actual", "D4 Specification Check", "D5 Feasibility", "Risk Assessment Internal Requirements"]
+
+escalation_levels:
+  L1:
+    containers: ["Rejection", "2D", "4D/QRQC", "Quality History", "QDXShortConfirmation"]
+    primary_methods: ["5W2H", "G8D Something Changed vs Never Been There", "ERA/D3 Balance", "Separate 5-Why RCO/RCE"]
+  L2:
+    containers: ["Short-8D", "Full-8D"]
+    primary_methods: ["KT IS/IS-NOT", "Pareto / Defect Location Map", "6M Ishikawa", "CQI-18 Poka-Yoke"]
+  L3:
+    containers: ["Full-8D", "DMAIC"]
+    primary_methods: ["VDA 5 MSA", "Cohen's Kappa", "AIAG-VDA SPC 2026", "Welch-t/MWU/Fisher/FDR", "Shainin Red X"]
+  L4:
+    containers: ["Full-8D (1:n Split)", "PSCR"]
+    primary_methods: ["Risk Assessment v3.1 (PSCR Gate)", "VDA Field Failure Analysis (NTF)", "FTA", "Weibull", "c=0 Sampling", "DoE / Causal ML"]

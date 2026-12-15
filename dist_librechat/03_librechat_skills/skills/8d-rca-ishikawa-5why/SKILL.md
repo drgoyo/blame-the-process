@@ -1,11 +1,11 @@
 ---
 name: 8d-rca-ishikawa-5why
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Validates 6M Ishikawa evidence governance, Kepner-Tregoe IS/IS-NOT distinctions,
-  separate RCO/RCE 3-Legged 5-Why reverse-logic chains, and Automotive Engineering
-  Slate Mermaid RCA/FTA diagrams.
+description: D4 root cause validator for 6M Ishikawa governance, Kepner-Tregoe IS/IS-NOT
+  distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic checks, and Slate Mermaid
+  RCA/FTA diagrams.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -31,8 +31,8 @@ standards_mapped:
 # Skill: 8d-rca-ishikawa-5why
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** IATF 16949:2016 (10.2.3), AIAG CQI-20, VDA Volume 8D
 
 | Tool / Companion | Requirement | Role in Skill |

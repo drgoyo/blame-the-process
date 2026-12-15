@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Hard Public-Release Cleanliness, Governance & English-Only Gate.
+"""Hard Public-Release Cleanliness, Multi-Platform Governance & English-Only Gate.
 
 Scans 100% of text files, Excel (.xlsx) cells/properties/XML, and packaged (.zip)
-archives (including nested .xlsx and text members) for zero corporate/PII leakage,
-zero German language/umlauts, zero contraband extensions/folders, and strict MIT governance.
+archives recursively (including dist_platforms/, all 6 release ZIPs in releases/,
+nested skill/toolkit ZIPs, and nested .xlsx and text members) for zero corporate/PII
+leakage, zero German language/umlauts, zero contraband extensions/folders, and strict
+MIT + agentskills.io governance.
 All forbidden pattern definitions are stored Base64-encoded and decoded at runtime so this
 script itself remains 100% free of forbidden tokens.
 
@@ -17,7 +19,6 @@ import base64
 import io
 import json
 import re
-import sys
 import tomllib
 import zipfile
 from pathlib import Path
@@ -31,6 +32,18 @@ LICENSE = "MIT"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = REPO_ROOT / "dist_librechat"
+DIST_PLATFORMS = REPO_ROOT / "dist_platforms"
+RELEASES_DIR = REPO_ROOT / "releases"
+
+EXPECTED_PLATFORMS: tuple[str, ...] = ("librechat", "gemini", "openai", "claude", "openwebui")
+EXPECTED_RELEASE_ZIPS: tuple[str, ...] = (
+    "Blame_the_Process_LibreChat_v1.2.0.zip",
+    "Blame_the_Process_Gemini_v1.2.0.zip",
+    "Blame_the_Process_OpenAI_v1.2.0.zip",
+    "Blame_the_Process_Claude_v1.2.0.zip",
+    "Blame_the_Process_OpenWebUI_v1.2.0.zip",
+    "Blame_the_Process_Universal_MultiPlatform_v1.2.0.zip",
+)
 
 FORBIDDEN_SPEC_B64 = (
     "eyJjb3JwX3Rlcm1zIjogWyJzdGFiaWx1cyIsICJzdGFic3BlYyIsICJzdGFiLXNwZWMiLCAic3RhYi4zcCIs"
@@ -88,7 +101,6 @@ def _scan_xlsx_bytes(
     de_words_re: re.Pattern[str],
     violations: list[str],
 ) -> None:
-    # 1. Inspect raw OOXML package XML members
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
         bad = zf.testzip()
         if bad is not None:
@@ -98,7 +110,6 @@ def _scan_xlsx_bytes(
                 xml_txt = zf.read(member).decode("utf-8", errors="ignore")
                 _scan_text(f"{label}::{member}", xml_txt, corp_terms, umlaut_re, de_words_re, violations)
 
-    # 2. Inspect sheet names, properties, and cell values via openpyxl
     for data_only in (False, True):
         wb = openpyxl.load_workbook(io.BytesIO(data), keep_vba=False, data_only=data_only)
         props = wb.properties
@@ -127,6 +138,62 @@ def _scan_xlsx_bytes(
         wb.close()
 
 
+def _scan_zip_bytes(
+    label: str,
+    data: bytes,
+    corp_terms: list[str],
+    umlaut_re: re.Pattern[str],
+    de_words_re: re.Pattern[str],
+    violations: list[str],
+    counters: dict[str, int],
+    depth: int = 0,
+) -> None:
+    if depth > 4:
+        violations.append(f"[ZIP DEPTH] {label}: nesting > 4")
+        return
+    counters["zips"] += 1
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        bad = zf.testzip()
+        if bad is not None:
+            violations.append(f"[ZIP CRC] {label}: {bad}")
+        for info in zf.infolist():
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                violations.append(f"[ZIP SYMLINK] {label}::{info.filename}")
+                continue
+            if info.is_dir():
+                continue
+            mname = info.filename
+            low_m = mname.lower()
+            if low_m.endswith((".xlsm", ".pdf")) or "quarantine" in low_m:
+                violations.append(f"[ZIP CONTRABAND] {label}::{mname}")
+                continue
+            msuf = Path(mname).suffix.lower()
+            mbytes = zf.read(mname)
+            if msuf in TEXT_SUFFIXES or Path(mname).name in {"LICENSE", ".gitignore"}:
+                _scan_text(
+                    f"{label}::{mname}",
+                    mbytes.decode("utf-8", errors="ignore"),
+                    corp_terms,
+                    umlaut_re,
+                    de_words_re,
+                    violations,
+                )
+            elif msuf == ".xlsx":
+                _scan_xlsx_bytes(f"{label}::{mname}", mbytes, corp_terms, umlaut_re, de_words_re, violations)
+            elif msuf == ".zip":
+                _scan_zip_bytes(
+                    f"{label}::{mname}",
+                    mbytes,
+                    corp_terms,
+                    umlaut_re,
+                    de_words_re,
+                    violations,
+                    counters,
+                    depth=depth + 1,
+                )
+
+
 def _check_governance(violations: list[str]) -> None:
     pyproject_meta = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     if not any(a.get("name") == AUTHOR for a in pyproject_meta.get("authors", [])):
@@ -150,10 +217,25 @@ def _check_governance(violations: list[str]) -> None:
     )
     if len(skill_mds) != 11:
         violations.append(f"[GOV] Expected 11 SKILL.md files (10 modular + 1 fallback), found {len(skill_mds)}")
-    for smd in skill_mds:
+
+    all_skill_mds = list(skill_mds) + sorted(DIST_PLATFORMS.rglob("SKILL.md"))
+    for smd in all_skill_mds:
         meta = yaml.safe_load(smd.read_text(encoding="utf-8").split("\n---\n", 1)[0][4:])
         if meta.get("author") != AUTHOR or meta.get("license") != LICENSE:
             violations.append(f"[GOV] {smd.relative_to(REPO_ROOT)} missing David Oertel / MIT")
+        desc = str(meta.get("description", ""))
+        if len(desc) > 200:
+            violations.append(f"[GOV] {smd.relative_to(REPO_ROOT)} description length {len(desc)} > 200")
+
+    for plat in EXPECTED_PLATFORMS:
+        pdir = DIST_PLATFORMS / plat
+        if not pdir.is_dir():
+            violations.append(f"[PLATFORMS] Missing dist_platforms/{plat}")
+
+    if RELEASES_DIR.is_dir() and any(RELEASES_DIR.glob("*.zip")):
+        for zname in EXPECTED_RELEASE_ZIPS:
+            if not (RELEASES_DIR / zname).is_file():
+                violations.append(f"[RELEASES] Missing expected release archive releases/{zname}")
 
 
 def run_gate() -> dict[str, Any]:
@@ -162,13 +244,16 @@ def run_gate() -> dict[str, Any]:
 
     text_count = 0
     xlsx_count = 0
-    zip_count = 0
+    counters = {"zips": 0}
 
     for p in sorted(REPO_ROOT.rglob("*")):
         if any(part in SKIP_DIRS for part in p.parts):
             continue
         rel = p.relative_to(REPO_ROOT).as_posix()
 
+        if p.is_symlink():
+            violations.append(f"[SYMLINK] {rel}")
+            continue
         if p.is_dir() and "quarantine" in p.name.lower():
             violations.append(f"[CONTRABAND DIR] {rel}")
             continue
@@ -188,32 +273,7 @@ def run_gate() -> dict[str, Any]:
             xlsx_count += 1
             _scan_xlsx_bytes(rel, p.read_bytes(), corp_terms, umlaut_re, de_words_re, violations)
         elif suf == ".zip":
-            zip_count += 1
-            with zipfile.ZipFile(p, "r") as zf:
-                bad = zf.testzip()
-                if bad is not None:
-                    violations.append(f"[ZIP CRC] {rel}: {bad}")
-                for info in zf.infolist():
-                    if info.is_dir():
-                        continue
-                    mname = info.filename
-                    low_m = mname.lower()
-                    if low_m.endswith((".xlsm", ".pdf")) or "quarantine" in low_m:
-                        violations.append(f"[ZIP CONTRABAND] {rel}::{mname}")
-                        continue
-                    msuf = Path(mname).suffix.lower()
-                    mbytes = zf.read(mname)
-                    if msuf in TEXT_SUFFIXES or Path(mname).name in {"LICENSE", ".gitignore"}:
-                        _scan_text(
-                            f"{rel}::{mname}",
-                            mbytes.decode("utf-8", errors="ignore"),
-                            corp_terms,
-                            umlaut_re,
-                            de_words_re,
-                            violations,
-                        )
-                    elif msuf == ".xlsx":
-                        _scan_xlsx_bytes(f"{rel}::{mname}", mbytes, corp_terms, umlaut_re, de_words_re, violations)
+            _scan_zip_bytes(rel, p.read_bytes(), corp_terms, umlaut_re, de_words_re, violations, counters)
 
     _check_governance(violations)
 
@@ -221,7 +281,8 @@ def run_gate() -> dict[str, Any]:
         "gate_passed": len(violations) == 0,
         "text_files_scanned": text_count,
         "xlsx_files_scanned": xlsx_count,
-        "zip_archives_scanned": zip_count,
+        "zip_archives_scanned_including_nested": counters["zips"],
+        "platforms_verified": list(EXPECTED_PLATFORMS),
         "violation_count": len(violations),
         "violations": violations,
     }

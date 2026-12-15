@@ -1,11 +1,11 @@
 ---
 name: 8d-report-auditor-and-scorer
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Audits internal drafts or incoming supplier 8D reports deterministically
-  across 12 VDA Volume 8D columns (Basic OK/NOK + Excellence %) and 21 SQE rejection
-  triggers.
+description: Supplier & internal 8D report auditor scoring all 12 VDA Volume 8D columns
+  (Basic OK/NOK where 1 NOK = overall NOK + Excellence %) and screening 21 OEM SQE
+  rejection triggers.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -31,8 +31,8 @@ standards_mapped:
 # Skill: 8d-report-auditor-and-scorer
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** VDA Volume 8D (2018), IATF 16949 SI 20, Automotive SQE Rejection Criteria
 
 | Tool / Companion | Requirement | Role in Skill |

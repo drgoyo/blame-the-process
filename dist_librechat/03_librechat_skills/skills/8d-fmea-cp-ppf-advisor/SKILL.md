@@ -1,11 +1,11 @@
 ---
 name: 8d-fmea-cp-ppf-advisor
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Computes AIAG-VDA 2019 FMEA Action Priority (H/M/L - never RPN), checks
-  AIAG Control Plan 2024 completeness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and
-  screens VDA Volume 2 PPA / PPAP triggers.
+description: AIAG-VDA 2019 FMEA Action Priority (H/M/L, never RPN), AIAG Control Plan
+  2024 readiness (Poka-Yoke, Red-Rabbit, Safe Launch, PTC), and VDA Volume 2 PPA /
+  PPAP trigger checks.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -31,8 +31,8 @@ standards_mapped:
 # Skill: 8d-fmea-cp-ppf-advisor
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** AIAG-VDA FMEA (2019), AIAG Control Plan (1st Ed. 2024), VDA Volume 2 PPA (7th Ed. 2026), IEC 82079-1 SAFE
 
 | Tool / Companion | Requirement | Role in Skill |

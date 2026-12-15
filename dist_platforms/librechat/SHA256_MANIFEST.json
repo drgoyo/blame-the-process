@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.2",
+  "release_tag": "v1.2.0",
+  "author": "David Oertel",
+  "license": "MIT",
+  "standard": "agentskills.io",
+  "generated_at_utc": "2026-12-15T00:50:41.164702+00:00",
+  "platforms_built": [
+    "librechat",
+    "gemini",
+    "openai",
+    "claude",
+    "openwebui"
+  ],
+  "openai_constraints": {
+    "project_instructions_chars": 4885,
+    "project_files_count": 7,
+    "codex_total_description_chars": 1758
+  },
+  "archives": [
+    {
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_LibreChat_v1.2.0.zip",
+      "zip_size_bytes": 666834,
+      "unzipped_bytes": 1195455,
+      "member_count": 135,
+      "sha256": "bcda0c17d6da73d10be98ed39b55b4416c4044e99c46df821da0b261de129f4d",
+      "platform": "librechat",
+      "filename": "Blame_the_Process_LibreChat_v1.2.0.zip"
+    },
+    {
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_Gemini_v1.2.0.zip",
+      "zip_size_bytes": 631949,
+      "unzipped_bytes": 1219532,
+      "member_count": 154,
+      "sha256": "631a4a3199c5ead3bc7ecb2c6a5723ecb0edcbbd3fd88288788f89f448685fab",
+      "platform": "gemini",
+      "filename": "Blame_the_Process_Gemini_v1.2.0.zip"
+    },
+    {
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_OpenAI_v1.2.0.zip",
+      "zip_size_bytes": 741650,
+      "unzipped_bytes": 1328842,
+      "member_count": 155,
+      "sha256": "4b87f6da5301d8a24c613e15b280d021540240728d8378b044b089434630d5f3",
+      "platform": "openai",
+      "filename": "Blame_the_Process_OpenAI_v1.2.0.zip"
+    },
+    {
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_Claude_v1.2.0.zip",
+      "zip_size_bytes": 447953,
+      "unzipped_bytes": 790477,
+      "member_count": 91,
+      "sha256": "da9ed2b9b1c681f428e485e8f40ea668dfb0aa4c1f9d2a91db51b0f4c1ca4c4e",
+      "platform": "claude",
+      "filename": "Blame_the_Process_Claude_v1.2.0.zip"
+    },
+    {
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_OpenWebUI_v1.2.0.zip",
+      "zip_size_bytes": 359048,
+      "unzipped_bytes": 431230,
+      "member_count": 36,
+      "sha256": "2b9b7e639a66c1711ea8c74d8013cfaace28c6f1071e16f8ac06f8bdad04cef0",
+      "platform": "openwebui",
+      "filename": "Blame_the_Process_OpenWebUI_v1.2.0.zip"
+    },
+    {
+      "platform": "universal",
+      "filename": "Blame_the_Process_Universal_MultiPlatform_v1.2.0.zip",
+      "zip_path": "/home/antigravity/drgoyo/blame-the-process/releases/Blame_the_Process_Universal_MultiPlatform_v1.2.0.zip",
+      "zip_size_bytes": 2892131,
+      "unzipped_bytes": 5001727,
+      "member_count": 575,
+      "sha256": "6bc7e4cf6be5a7515533bf992cf7de58e8e33ebc8fda4034b6014c091c06a11d"
+    }
+  ]
+}

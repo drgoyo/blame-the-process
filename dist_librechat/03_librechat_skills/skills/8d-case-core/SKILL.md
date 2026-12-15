@@ -1,12 +1,10 @@
 ---
 name: 8d-case-core
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Manages active automotive 8D case state (/mnt/data/case_kb_master.json),
-  mathematically verified 100% TOC/file/user-input context capture, Two-Pass Navigation
-  Maps, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX
-  XML exports.
+description: 8D case state, 100% TOC/file/user-input intake & quality gates in /mnt/data/case_kb_master.json;
+  Two-Pass Nav-Maps, numeric fidelity, 30s briefings, 6M blindspots, and QDX XML.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -35,8 +33,8 @@ standards_mapped:
 # Skill: 8d-case-core
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** IATF 16949:2016 (10.2.3), VDA Volume 8D (2018), VDA Volume 7 QDX, OWASP LLM01:2026
 
 | Tool / Companion | Requirement | Role in Skill |

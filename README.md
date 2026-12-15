@@ -1,12 +1,28 @@
-# Blame the Process — Automotive 8D & Risk Assistant for LibreChat
+# Blame the Process — Automotive 8D & Risk Assistant (`v1.2.0`)
 
-> **Human-centered, audit-ready VDA / AIAG / IATF 16949 problem-solving toolkit & modular LibreChat skills enforcing neuro-symbolic Zero-LLM-Math.**
+> **Human-centered, audit-ready VDA / AIAG / IATF 16949 problem-solving toolkit & `agentskills.io` modular skills enforcing neuro-symbolic Zero-LLM-Math across LibreChat, Google Gemini, OpenAI, Anthropic Claude, and Open WebUI.**
 
 - **Author:** David Oertel
 - **License:** MIT ([LICENSE](LICENSE)) | Third-Party Notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- **Target Platform:** LibreChat (`>= v0.8.8`, recommended `v0.8.9+` with Stateful Conversation Workspace `/mnt/data`)
-- **Distribution Directory:** [`dist_librechat/`](dist_librechat/)
+- **Skill Standard:** [`agentskills.io`](https://agentskills.io) (`SKILL.md` open standard — 10 modular specialist skills + multi-skill orchestrator, descriptions verified `<= 200` chars)
+- **Distribution Directories:** [`dist_librechat/`](dist_librechat/) (reference core) & [`dist_platforms/`](dist_platforms/) (5 turnkey platform targets)
 - **Local Python Runtime:** Strictly project-local `uv` / `.venv` (no admin rights, no global `pip`)
+
+---
+
+## Supported Platforms & Quick-Start Matrix (Dec 2026)
+
+All 5 platform packages are compiled deterministically from a **single `agentskills.io`-compliant canonical core** via [`scripts_factory/06_build_multiplatform_releases.py`](scripts_factory/06_build_multiplatform_releases.py):
+
+| Ecosystem (Dec 2026) | Supported Surfaces | Package Directory & Release Asset | Setup Guide |
+| :--- | :--- | :--- | :--- |
+| **1. LibreChat** *(Reference Baseline)* | LibreChat `>= v0.8.8` (`v0.8.9+`) Agent Builder + ClickHouse Stateful Workspace (`/mnt/data`) + `pgvector` File Search + 7 Native Tools | [`dist_platforms/librechat/`](dist_platforms/librechat/) / `Blame_the_Process_LibreChat_v1.2.0.zip` | [`SETUP_LIBRECHAT.md`](dist_platforms/librechat/SETUP_LIBRECHAT.md) |
+| **2. Google Gemini** | **Gemini Apps Web Skills** (`Menu > Customize > Skills > Create > Upload`), **Gemini CLI** & **Google Antigravity** (`.agents/skills/` + `GEMINI.md`) | [`dist_platforms/gemini/`](dist_platforms/gemini/) / `Blame_the_Process_Gemini_v1.2.0.zip` | [`SETUP_GEMINI.md`](dist_platforms/gemini/SETUP_GEMINI.md) |
+| **3. OpenAI** | **ChatGPT Projects + Code Interpreter** (full Python/Excel execution via `blame_the_process_toolkit.zip`), **ChatGPT Plugins / Skills** (`@plugin-creator` / `Upload plugin`), & **OpenAI Codex CLI** (`.agents/skills/` + `AGENTS.md`) | [`dist_platforms/openai/`](dist_platforms/openai/) / `Blame_the_Process_OpenAI_v1.2.0.zip` | [`SETUP_OPENAI.md`](dist_platforms/openai/SETUP_OPENAI.md) |
+| **4. Anthropic Claude** | **Claude.ai Custom Skills** (`Customize > Plugins > Skills` + Code Execution & File Creation), **Claude Projects**, & **Claude Code** (`.claude/skills/` + `CLAUDE.md`) | [`dist_platforms/claude/`](dist_platforms/claude/) / `Blame_the_Process_Claude_v1.2.0.zip` | [`SETUP_CLAUDE.md`](dist_platforms/claude/SETUP_CLAUDE.md) |
+| **5. Open WebUI** | Open WebUI `>= v0.12.0` native `Workspace > Skills` (`.zip` with `references/` & `$skillname`), `Workspace > Models` JSON, `Workspace > Knowledge`, & optional Python Tool bridge | [`dist_platforms/openwebui/`](dist_platforms/openwebui/) / `Blame_the_Process_OpenWebUI_v1.2.0.zip` | [`SETUP_OPENWEBUI.md`](dist_platforms/openwebui/SETUP_OPENWEBUI.md) |
+
+> **Universal Bundle:** `Blame_the_Process_Universal_MultiPlatform_v1.2.0.zip` bundles all 5 platform directories, checksums (`SHA256SUMS.txt`), and the executive presentation JSON in one download.
 
 ---
 
@@ -14,7 +30,7 @@
 
 Modern automotive quality teams fight two simultaneous battles: intense OEM portal deadlines (**Clock 1**) and demanding physical root-cause proof (**Clock 2**). Traditional 8D chatbots fail because they hallucinate statistics, rush into "operator error" shortcuts, and feel like bureaucratic auditors. **Blame the Process** reverses that dynamic through five architectural pillars:
 
-1. **Neuro-Symbolic Zero-LLM-Math & 100% Context Capture (`v1.1.0`):** The LLM coaches, structures, and generates drafts; **Calculator**, **Wolfram**, and **17 offline Python modules** handle 100% of PPM, SPC (`Cp/Cpk`), MSA (`Cg/Cgk`, VDA 5 `%GRR`, Cohen's Kappa), `c=0` sampling, AIAG-VDA Action Priority, VDA 8D / 6.3 scoring, 4-module Risk Assessment, and **mathematically verified 100% TOC, file upload, and user-input context capture** (`intake_toc_and_context.py`, `slice_reader.py`, `verify_fidelity.py`, `user_inputs_ledger`).
+1. **Neuro-Symbolic Zero-LLM-Math & 100% Context Capture (`v1.2.0`):** The LLM coaches, structures, and generates drafts; **Calculator**, **Wolfram**, and **17 offline Python modules** handle 100% of PPM, SPC (`Cp/Cpk`), MSA (`Cg/Cgk`, VDA 5 `%GRR`, Cohen's Kappa), `c=0` sampling, AIAG-VDA Action Priority, VDA 8D / 6.3 scoring, 4-module Risk Assessment, and **mathematically verified 100% TOC, file upload, and user-input context capture** (`intake_toc_and_context.py`, `slice_reader.py`, `verify_fidelity.py`, `user_inputs_ledger`).
 2. **Partner-Not-Police UX ("External Shield"):** Delivers an immediate **80% working draft** from available evidence, explicitly tags gaps with `[DATA MISSING]`, bundles <= 3 focused questions per turn, enforces 4 objective Hard Stops with constructive alternatives, and strictly bans employee or shift profiling (EU AI Act Art. 4 & 50).
 3. **3-Gate Adaptive Tool Escalation (L1 to L4):** Defaults to lean L1 methods (5W2H, G8D state fork, D3 balance, 5-Why) and escalates cleanly to L2 (KT Is/Is-Not, 6M Ishikawa, CQI-18), L3 (MSA, SPC, Fisher/FDR), or L4 (4-Module Risk Assessment v3.1, FTA, Weibull) only on empirical triggers.
 4. **Language Separation & Clean Two-Sheet Excel:** Conversational coaching mirrors the engineer's chat language (English default). Official VDA/AIAG `.xlsx` deliverables are exported strictly in **clean Engineering English (`en`)** using generic **2-Sheet 8D** (`8D Report` text + `Attachments` evidence/images) and standard templates verified by `verify_xlsx() == PACKAGE_CHECK_PASSED`.
@@ -47,13 +63,13 @@ Modern automotive quality teams fight two simultaneous battles: intense OEM port
 6. **Upload Modular Skills:** Upload the **10 skill ZIPs** from `dist_librechat/03_librechat_skills/` (or `blame-the-process-all-in-one-skill.zip` if restricted to 1 slot) and attach optional companion skills (`rethink-context`, `pptx-brand-skill`, `docx-brand-skill`) and optional subagent `Internal Spec RAG` (`share_files: false`).
 7. **Execute 4 Go-Live Smoke Tests:** Verify 100% TOC/Fidelity CSV & PDF intake (`intake_toc_and_context.py` + `verify_fidelity.py` + `case_kb_master.json`), D0 Precautionary Hold (`PRECAUTIONARY_HOLD` blocking premature `L0_GREEN`), Vision guardrail (`VISUAL_OBSERVATION` vs. `DERIVED_HYPOTHESIS`), and 2-Sheet `8D Report` + `Attachments` PNG `.xlsx` export (`verify_xlsx() == PACKAGE_CHECK_PASSED`). See [`DEPLOYMENT_CHECKLIST.md`](dist_librechat/04_evals_and_setup/DEPLOYMENT_CHECKLIST.md).
 
-### 2.3 Local Development, Testing & Extension (`uv` Without Admin Rights)
+### 2.3 Local Development, Multi-Platform Compilation & Testing (`uv` Without Admin Rights)
 
 ```bash
 # Install isolated project dependencies from pyproject.toml
 uv sync
 
-# Run full automated regression suite
+# Run full automated regression + multi-platform test suite
 uv run pytest -v
 
 # Re-generate clean VDA/AIAG templates & template_registry.json
@@ -63,10 +79,11 @@ uv run scripts_factory/01_generate_vda_aiag_templates.py
 uv run scripts_factory/03_validate_file_search_kb.py
 uv run scripts_factory/04_build_kb_navigation_index.py
 
-# Repackage all 10 modular skills + All-in-One ZIP and run validator
+# Repackage canonical skills + compile all 5 platform distributions & 6 release ZIPs
 uv run scripts_factory/04_package_modular_skills.py
+uv run scripts_factory/06_build_multiplatform_releases.py
 
-# Run strict public-release cleanliness & English-only gate
+# Run strict public-release cleanliness & English-only gate across all platforms & ZIPs
 uv run scripts_factory/99_public_release_gate.py
 ```
 

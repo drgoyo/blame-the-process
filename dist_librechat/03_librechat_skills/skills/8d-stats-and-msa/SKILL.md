@@ -1,11 +1,11 @@
 ---
 name: 8d-stats-and-msa
-version: 1.1.0
+version: 1.2.0
 author: David Oertel
 license: MIT
-description: Executes deterministic automotive quality statistics (MSA Type 1, VDA
-  5 Gage R&R, Cohen's Kappa, SPC + Shapiro-Wilk, Welch-t/MWU/Levene, Fisher Exact,
-  Benjamini-Hochberg FDR, c=0 Binomial & Hypergeometric sampling).
+description: 'Zero-LLM-Math automotive statistics: MSA Type 1 (Cg/Cgk), VDA 5 Gage
+  R&R, Cohen''s Kappa, SPC (Cp/Cpk) + Shapiro-Wilk, Welch/MWU/Fisher/FDR, and c=0
+  Binomial/Hypergeometric plans.'
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -33,8 +33,8 @@ standards_mapped:
 # Skill: 8d-stats-and-msa
 
 ## Runtime & Tool Context
-- **Author:** `David Oertel` | **License:** `MIT`
-- **LibreChat Compatibility:** Minimum `v0.8.8` | Recommended `v0.8.9`
+- **Author:** `David Oertel` | **License:** `MIT` | **Version:** `1.2.0`
+- **Platform Standard:** `agentskills.io` (LibreChat `v0.8.8+`, Gemini Skills, OpenAI Skills/Projects/Codex, Claude Skills/Code, Open WebUI `>= v0.12.0`)
 - **Standards Mapped:** VDA Volume 5 (2021), AIAG MSA 4th Ed., AIAG-VDA SPC (2026), IATF 16949 SI 20
 
 | Tool / Companion | Requirement | Role in Skill |
