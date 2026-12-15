@@ -861,12 +861,11 @@ def build_multiplatform_all() -> dict[str, Any]:
         univ_unzipped += deck_p.stat().st_size
         univ_members += 1
 
-        for fpath in sorted(DIST_PLATFORMS.rglob("*")):
-            if fpath.is_file() and _is_clean(fpath):
-                rel = fpath.relative_to(DIST_PLATFORMS)
-                zf.write(fpath, arcname=(root_arc / "dist_platforms" / rel).as_posix())
-                univ_unzipped += fpath.stat().st_size
-                univ_members += 1
+        for rec in release_records:
+            p_zip = Path(rec["zip_path"])
+            zf.write(p_zip, arcname=(root_arc / rec["filename"]).as_posix())
+            univ_unzipped += p_zip.stat().st_size
+            univ_members += 1
 
     with zipfile.ZipFile(univ_path, "r") as zf:
         bad = zf.testzip()
