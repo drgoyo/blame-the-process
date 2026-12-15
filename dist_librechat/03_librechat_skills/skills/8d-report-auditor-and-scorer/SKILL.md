@@ -1,6 +1,6 @@
 ---
 name: 8d-report-auditor-and-scorer
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Audits internal drafts or incoming supplier 8D reports deterministically

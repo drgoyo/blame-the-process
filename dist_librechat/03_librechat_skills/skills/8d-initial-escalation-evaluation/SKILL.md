@@ -1,6 +1,6 @@
 ---
 name: 8d-initial-escalation-evaluation
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Evaluates D0, D2, and D3 automotive escalation severity (SEV-1..4) and

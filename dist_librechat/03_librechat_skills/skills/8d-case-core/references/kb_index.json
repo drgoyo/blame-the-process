@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "author": "David Oertel",
   "license": "MIT",
-  "generated_at_utc": "2026-12-14T23:41:13.998086+00:00",
+  "generated_at_utc": "2026-12-15T00:29:00.002590+00:00",
   "total_documents": 20,
   "tier_counts": {
     "TIER_1_OPERATIVE": 14,
@@ -126,11 +126,12 @@
         "D7",
         "D8"
       ],
-      "char_count": 4377,
+      "char_count": 5467,
       "chunk_count": 4,
       "use_when": "Always query first as compact Tier-1 operative reference for Triage, 7 Tools, 10+3 Skills, 2-Sheet 8D, and 2026 standards.",
       "section_toc": [
         "Pre-8D Triage, Two-Clocks Rule & 30-Second Resumption",
+        "Mathematical 100% TOC, File Upload & User-Input Context Capture (v1.1.0)",
         "7 Native LibreChat Tools, 10 Modular Skills & Optional Subagent",
         "Language Policy & 2-Sheet Standard VDA/AIAG Excel Architecture",
         "Normative 2026 Anchors, Adaptive L1-L4 & Partner-Not-Police UX"
@@ -138,10 +139,10 @@
       "precision_queries": [
         "master-compendium",
         "tier-1-operative",
+        "100pct-toc-and-user-ledger",
         "pre-8d-triage",
         "two-clocks-rule",
-        "seven-tools-ten-skills",
-        "vda-8d-2018"
+        "seven-tools-ten-skills"
       ]
     },
     {

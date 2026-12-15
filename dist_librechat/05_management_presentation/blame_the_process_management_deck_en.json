@@ -1,8 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
+  "release_version": "1.1.0",
   "deck_id": "blame_the_process_management_deck_en",
-  "title": "Blame the Process — Automotive 8D & Risk Assistant for LibreChat",
-  "subtitle": "Neuro-Symbolic VDA / AIAG / IATF 16949 Problem-Solving Architecture with Human-Centered UX",
+  "title": "Blame the Process — Automotive 8D & Risk Assistant for LibreChat (v1.1.0)",
+  "subtitle": "Neuro-Symbolic VDA / AIAG / IATF 16949 Problem-Solving Architecture with Mathematical 100% Context Capture & Human-Centered UX",
   "author": "David Oertel",
   "license": "MIT",
   "target_audience": "VP Quality, Plant Management, Quality Engineering Leads, IT / LibreChat Platform Owners",
@@ -22,31 +23,32 @@
     }
   },
   "verified_system_metrics": {
-    "system_prompt_xml_tokens_o200k": 2019,
-    "system_prompt_body_tokens_o200k": 2116,
+    "system_prompt_xml_tokens_o200k": 2121,
+    "system_prompt_body_tokens_o200k": 2188,
     "knowledge_base_markdown_files": 20,
     "knowledge_base_max_section_chars": 1093,
     "modular_librechat_skills": 10,
-    "python_engine_modules": 14,
+    "python_engine_modules": 17,
     "vda_aiag_excel_templates": 5,
     "native_librechat_tools": 7,
     "optional_companion_skills": 3,
-    "optional_subagents": 1
+    "optional_subagents": 1,
+    "mathematical_100pct_context_capture": true
   },
   "slides": [
     {
       "slide_number": 1,
       "layout": "title_hero",
-      "title": "Blame the Process: Automotive 8D & Risk Assistant for LibreChat",
-      "subtitle": "Audit-Proof Engineering Rigor Without Blame Culture or Mental-Math Hallucination",
-      "key_message": "Combines LibreChat Progressive Disclosure Skills, Zero-LLM-Math Python engines, and Partner-Not-Police coaching across D0-D8 and Risk Assessment.",
+      "title": "Blame the Process v1.1.0: Automotive 8D & Risk Assistant for LibreChat",
+      "subtitle": "Audit-Proof Engineering Rigor With Mathematical 100% Context Capture & Zero Blame Culture",
+      "key_message": "Combines LibreChat Progressive Disclosure Skills, 100% TOC/Fidelity/User-Input verification, Zero-LLM-Math Python engines, and Partner-Not-Police coaching across D0-D8 and Risk Assessment.",
       "visual_spec": {
         "diagram_type": "HeroKPIBanner",
         "cards": [
-          {"label": "System Prompt Core", "value": "2,019 Tokens (XML)"},
+          {"label": "System Prompt Core", "value": "2,121 XML / 2,188 Body Tokens"},
           {"label": "Modular LibreChat Skills", "value": "10 + 1 Fallback"},
-          {"label": "Verified VDA/AIAG Templates", "value": "5 Clean .xlsx"},
-          {"label": "Deterministic Python Modules", "value": "14 Scripts (Zero-LLM-Math)"}
+          {"label": "100% Context Proof", "value": "TOC + Numeric Invariance + Ledger"},
+          {"label": "Deterministic Python Modules", "value": "17 Scripts (Zero-LLM-Math)"}
         ]
       }
     },
@@ -57,15 +59,15 @@
       "subtitle": "Empirical LLM Failure Modes vs. Shopfloor Quality Realities",
       "left_column_pain_points": [
         "~46% Sycophancy Flip Rate: Models cave in to urgency pressure or accept 'operator error' and 'retraining' shortcuts.",
+        "Silent File Truncation & Ghost Pages: Standard RAG drops hidden Excel sheets, PDF offset pages, and unindexed numbers.",
         "Mental-Math Hallucination: LLMs miscalculate PPM, Cpk, Gage R&R, and c=0 Binomial sample sizes.",
-        "Context Collapse & Deadlines: Conflating OEM SLA portals (Clock 1) with physical lab proof (Clock 2) drives premature guesses.",
         "Policing Bot Friction: Interrogation checklists and worker blame erode shopfloor psychological safety."
       ],
       "right_column_solution": [
         "Constructive Anti-Sycophancy: Hard Stops with Explainable Friction + 2 immediate engineering alternatives.",
-        "Neuro-Symbolic Zero-LLM-Math: Offloads every number to Calculator, anonymized Wolfram, and offline Python.",
-        "Two-Clocks Rule + 30s Briefing: Separates Clock 1 interim reports from Clock 2 switch-on/off physical proof.",
-        "Partner-Not-Police UX: Instant 80% working drafts, [DATA MISSING] honesty, zero employee profiling."
+        "Mathematical 100% Context Engine (v1.1.0): Two-Pass Nav-Maps, PDF Ghost-Page sync, 100% numeric multiset invariance, and User-Input Ledger.",
+        "Neuro-Symbolic Zero-LLM-Math: Offloads every number to Calculator, anonymized Wolfram, and 17 offline Python scripts.",
+        "Partner-Not-Police UX: Instant 80% working drafts, [DATA MISSING] honesty, Two-Clocks Rule, zero employee profiling."
       ],
       "visual_spec": {
         "diagram_type": "BeforeAfterComparisonTable",
@@ -78,14 +80,14 @@
       "title": "Neuro-Symbolic Architecture: 1 Agent + 7 Tools + 10 Modular Skills",
       "subtitle": "Strict Separation Between LLM Coaching and Deterministic Verification",
       "key_points": [
-        "1 Vision-Capable Main Agent with static cache-friendly XML prefix (2,019 XML tokens).",
+        "1 Vision-Capable Main Agent with static cache-friendly XML prefix (2,121 XML / 2,188 body tokens).",
         "7 Native Tools: Calculator, Wolfram (anonymized), Code Interpreter (/mnt/data Stateful), File Search (20-doc KB), Web Search (anonymized), ask_user_question, Artifacts.",
-        "10 Loosely Coupled Skills sharing /mnt/data/case_kb_master.json + 30-second /mnt/data/case_briefing.md.",
+        "10 Loosely Coupled Skills sharing /mnt/data/case_kb_master.json + 30-second /mnt/data/case_briefing.md (with live 100% Context Coverage Bar).",
         "3 Optional Companion Hooks (rethink-context, pptx-brand-skill, docx-brand-skill) + 1 Optional Internal Spec RAG subagent."
       ],
       "visual_spec": {
         "diagram_type": "LayeredSystemDiagram",
-        "layers": ["Engineer UI (Any Language)", "LibreChat Agent Core", "7 Native Tools", "10 /mnt/data Modular Skills", "20-Doc pgvector KB & 5 Clean .xlsx Templates"]
+        "layers": ["Engineer UI (Any Language)", "LibreChat Agent Core", "7 Native Tools", "10 /mnt/data Modular Skills (17 Scripts)", "20-Doc pgvector KB & 5 Clean .xlsx Templates"]
       }
     },
     {
@@ -96,7 +98,7 @@
       "table_rows": [
         {"tool": "Calculator", "tier": "L1 Instant", "scope": "PPM, scrap %, D3 quick balance, SLA day deltas", "guardrail": "Never parse files or complex stats"},
         {"tool": "Wolfram", "tier": "L2-L3 Symbolic", "scope": "c=0 checks, Weibull, physics/material unit conversions", "guardrail": "Strict TISAX anonymization"},
-        {"tool": "Code Interpreter", "tier": "L2-L4 Offline", "scope": "100% SHA-256 ingest, stats_8d, audit, Excel, Risk v3.1", "guardrail": "No runtime pip install; no overwrites"},
+        {"tool": "Code Interpreter", "tier": "L2-L4 Offline", "scope": "100% TOC/Fidelity/Ledger intake, stats_8d, audit, Excel, Risk v3.1", "guardrail": "No runtime pip install; no overwrites"},
         {"tool": "File Search", "tier": "L1-L4 RAG", "scope": "20 curated VDA/AIAG/IATF/CSR/UX guides via index", "guardrail": "NEVER query active case uploads"},
         {"tool": "Web Search", "tier": "L2-L4 Public", "scope": "IATF SIs, ISO 9001 updates, KBA/NHTSA recalls", "guardrail": "Strict TISAX anonymization"}
       ],
@@ -111,7 +113,7 @@
       "title": "10 Modular Skills Coupled Without Fragile Cross-Imports",
       "subtitle": "Progressive Disclosure Maximizes Accuracy While Cutting Token Overhead",
       "skill_groups": [
-        {"group": "Core & Governance", "skills": ["8d-case-core (SHA-256, Gates, QDX)", "8d-initial-escalation-evaluation (Precautionary Hold)"]},
+        {"group": "Core, 100% Intake & Governance", "skills": ["8d-case-core (100% TOC/Nav-Map, Numeric Fidelity, Slice Reader, User-Input Ledger, Gates, QDX)", "8d-initial-escalation-evaluation (Precautionary Hold)"]},
         {"group": "Inspection & RCA", "skills": ["8d-multimodal-vision-inspector (Lossless Crops + Guardrails)", "8d-rca-ishikawa-5why (6M + Reverse Logic)"]},
         {"group": "Statistics & Prevention", "skills": ["8d-stats-and-msa (MSA, SPC, Fisher/FDR, c=0)", "8d-fmea-cp-ppf-advisor (AIAG-VDA AP, CP 2024, VDA 2 PPA)"]},
         {"group": "Auditing & Deliverables", "skills": ["8d-report-auditor-and-scorer (12-Col + 21 SQE Triggers)", "8d-vda63-process-auditor (P6/P7 + Frame-Lock)", "8d-vda-aiag-excel-suite (EN 2-Sheet Export)", "automotive-risk-assessment-v3 (4 Modules + PSCR)"]}

@@ -1,4 +1,4 @@
-schema_version: "4.0"
+schema_version: "4.1"
 author: "David Oertel"
 license: "MIT"
 min_librechat_version: "v0.8.8"
@@ -42,6 +42,10 @@ tools:
     offline_only: true
     use_for:
       - active_case_100pct_ingestion
+      - intake_toc_and_two_pass_navigation_map
+      - verify_fidelity_numeric_invariance_and_coverage
+      - slice_reader_atomic_unit_consumption
+      - user_inputs_ledger_100pct_consumer_gate
       - initial_escalation_evaluation
       - case_briefing_generation
       - multimodal_vision_evidence_ingestion
@@ -64,6 +68,7 @@ tools:
     use_tag_queries: true
     recommended_query_tags:
       - "two-clocks-rule pre-8d-triage"
+      - "100pct-toc-and-user-ledger master-compendium"
       - "oem-csr deadlines sqe-triggers"
       - "pscr product-safety risk-assessment"
       - "cqi-18 poka-yoke red-rabbit"

@@ -1,6 +1,6 @@
 ---
 name: 8d-rca-ishikawa-5why
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Validates 6M Ishikawa evidence governance, Kepner-Tregoe IS/IS-NOT distinctions,

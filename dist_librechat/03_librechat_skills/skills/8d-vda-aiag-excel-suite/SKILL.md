@@ -1,6 +1,6 @@
 ---
 name: 8d-vda-aiag-excel-suite
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Generates verified English VDA/AIAG standard .xlsx deliverables (2-sheet

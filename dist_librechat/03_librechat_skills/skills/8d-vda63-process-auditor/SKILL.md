@@ -1,6 +1,6 @@
 ---
 name: 8d-vda63-process-auditor
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Scores VDA 6.3:2023 Process Elements P6 and P7 on {0,4,6,8,10} with official

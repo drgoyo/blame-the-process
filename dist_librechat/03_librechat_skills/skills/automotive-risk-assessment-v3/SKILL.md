@@ -1,6 +1,6 @@
 ---
 name: automotive-risk-assessment-v3
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Executes 4-module Automotive Risk Assessment v3.1 (5x5 Matrix without

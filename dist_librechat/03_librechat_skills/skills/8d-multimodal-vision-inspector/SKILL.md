@@ -1,6 +1,6 @@
 ---
 name: 8d-multimodal-vision-inspector
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Inspects damage photos, microsections, GD&T drawings, schematic flows,

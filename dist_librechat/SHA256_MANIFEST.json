@@ -1,15 +1,15 @@
 {
-  "schema_version": "1.0",
-  "release_tag": "v1.0.0",
+  "schema_version": "1.1",
+  "release_tag": "v1.1.0",
   "author": "David Oertel",
   "license": "MIT",
-  "generated_at_utc": "2026-12-14T23:44:01.552633+00:00",
-  "file_count": 119,
+  "generated_at_utc": "2026-12-15T00:35:38.915534+00:00",
+  "file_count": 125,
   "files": [
     {
       "path": "README.md",
-      "size_bytes": 14690,
-      "sha256": "cdfbddec1a8e2b0c10383db825d78b18939f2aeaed234d7599d69a6e28ad5b16"
+      "size_bytes": 15646,
+      "sha256": "846b86c16a21fa252303010e75ec3a7dd673dd6710fd3f531fde7da9db3ab89b"
     },
     {
       "path": "LICENSE",
@@ -23,8 +23,8 @@
     },
     {
       "path": "dist_librechat/01_prompts/00_main_blame_the_process_system_prompt.md",
-      "size_bytes": 9482,
-      "sha256": "4bccf921308047299d809a1b23c18fc746b2022ff1f16bc463be2b734ff775c2"
+      "size_bytes": 9422,
+      "sha256": "4287690fd644beff8ed7006d6bc0719d5522e979fa87ab4ff775d3dda714c90f"
     },
     {
       "path": "dist_librechat/01_prompts/subagent_handoff_contracts.json",
@@ -33,13 +33,13 @@
     },
     {
       "path": "dist_librechat/02_file_search_kb/00_kb_navigation_index.json",
-      "size_bytes": 21718,
-      "sha256": "bb5d26fe392336d32d9f79514389171c870101f370e7277fc9beff792dbbd429"
+      "size_bytes": 21817,
+      "sha256": "0ccefce67b559397588aefe398676a307ccf8495af982b087072ba954787139f"
     },
     {
       "path": "dist_librechat/02_file_search_kb/00_llm_master_compendium_8d_and_quality.md",
-      "size_bytes": 4377,
-      "sha256": "155bc082d581ef0a325d167eb4ffd00ec5b84f5505d8ee1a33a95ca302d72a2b"
+      "size_bytes": 5467,
+      "sha256": "ce692fb0783bcaca9e13a1e399c1ea30ae33f853b32d9348a23ae539ac119e6a"
     },
     {
       "path": "dist_librechat/02_file_search_kb/01_core_8d_workflow_and_tools/01_pre8d_triage_and_l1_l4_routing.md",
@@ -138,63 +138,63 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-case-core.zip",
-      "size_bytes": 14818,
-      "sha256": "dd6aff143be09cbd02c078ab5496fc0b7b66ffc59ea5f1ab4b62d286d124b9d5"
+      "size_bytes": 38665,
+      "sha256": "e31503e36b5387ba23b5ba58991ca070a7c05085f37a086c8340e5c47729cc67"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-fmea-cp-ppf-advisor.zip",
       "size_bytes": 3957,
-      "sha256": "36bbd72c5a3be51bc0294984ddf91aa1fa2d501546c5acbe8b5e6363688b6d35"
+      "sha256": "3a7682f97d844e054d703a6c4b9141b68d9a0d7bac4d18b4d16f831af209f8c3"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-initial-escalation-evaluation.zip",
-      "size_bytes": 12651,
-      "sha256": "8284f4508a483f45dcabf71c805a8c3d34b8fb91a35a31707014d35868f38b2b"
+      "size_bytes": 16440,
+      "sha256": "b93a6030545cf3a803a11ebe3a655bca2c85f35b7b838855cb0866b2758b2553"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-multimodal-vision-inspector.zip",
-      "size_bytes": 11884,
-      "sha256": "32ae63a450dae1012c31ff6180d245f49f36f18a0b4d2814c63197ff6dab795f"
+      "size_bytes": 15673,
+      "sha256": "1e875001a3ef2f4be1c87bab018feb200665d55982d7fd5ae4a374aed0ad06ef"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-rca-ishikawa-5why.zip",
       "size_bytes": 5305,
-      "sha256": "30ff07df864b21ed03710eba9ae177e9b66824cc767dcc8d95228660dec6714c"
+      "sha256": "e030a9cd84abbd511c08659c968c8122b8baf31240bc5433645018550ff471b8"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-report-auditor-and-scorer.zip",
-      "size_bytes": 11182,
-      "sha256": "9619616ce935faee289f8dce108587b302b4a9deec3ede55e0c081a26e7976a7"
+      "size_bytes": 14971,
+      "sha256": "97405cf68e28ab8a44e562b033e3d2e5738235f351ec0e01c244209d7e4feddf"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-stats-and-msa.zip",
       "size_bytes": 6407,
-      "sha256": "3cc54e9a16e500d6c99f0074950ffb96f5f66d2d046c35349276cf18bebecc6a"
+      "sha256": "9a2f3521a5bead9415802348430df4ce498eae433dd12a8f81a3b3674d4a0d5d"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-vda-aiag-excel-suite.zip",
       "size_bytes": 37961,
-      "sha256": "1f58c0394ecd730238cafcd941e6c6fc288258f5bde9c36fc8d52c16de4ec337"
+      "sha256": "15591f85832e460635fb20902a74b70ff275d7b05b159716bc7e455fc5b60aa5"
     },
     {
       "path": "dist_librechat/03_librechat_skills/8d-vda63-process-auditor.zip",
       "size_bytes": 4299,
-      "sha256": "5b475ae155d9451606103bf84073d72029af1090e19182e80a987b929cc8505f"
+      "sha256": "6025d886508ed0e6082dfb4f7e2d3fcad0bc99c95c2bf1cc66367929fc31bed2"
     },
     {
       "path": "dist_librechat/03_librechat_skills/SKILL.md",
-      "size_bytes": 4960,
-      "sha256": "ad81e6dad53ceaf41d7e29395d81fd2f3a1cabc14dea56f9cbfea2a2be5d0358"
+      "size_bytes": 5055,
+      "sha256": "b3e375d64ae2a8e1a29727a6ec0cfc3651a84ac1121f5f519f8f6bcdc54c65a2"
     },
     {
       "path": "dist_librechat/03_librechat_skills/automotive-risk-assessment-v3.zip",
       "size_bytes": 20943,
-      "sha256": "1e88f4662312fef0d8c97ba828c556c9107e5f11b763e0769638a698370ead75"
+      "sha256": "3342b2d32e3b2c4f4f7114911cd0d5f9bcc1f320c7e03d96cfc067fce31ad703"
     },
     {
       "path": "dist_librechat/03_librechat_skills/blame-the-process-all-in-one-skill.zip",
-      "size_bytes": 97471,
-      "sha256": "d2fa81ec757baa97d876d6bf7aafd3220d32fad9c7803f8c2f8e59b6582813c5"
+      "size_bytes": 120771,
+      "sha256": "1f011b654da697c93822ef069affe2a8de0efe2b440e1a4fdee79e8742bebe12"
     },
     {
       "path": "dist_librechat/03_librechat_skills/references/escalation_rules.yaml",
@@ -203,8 +203,8 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/references/kb_index.json",
-      "size_bytes": 21718,
-      "sha256": "bb5d26fe392336d32d9f79514389171c870101f370e7277fc9beff792dbbd429"
+      "size_bytes": 21817,
+      "sha256": "0ccefce67b559397588aefe398676a307ccf8495af982b087072ba954787139f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/references/risk_input_schema_v3.json",
@@ -243,8 +243,8 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/references/tool_routing_rules.yaml",
-      "size_bytes": 5038,
-      "sha256": "d33d006508c95f8c91b18400c5560b18b9297cbabe9bd1899d002927735e6cf4"
+      "size_bytes": 5289,
+      "sha256": "9a8599bf72ca57f821f14c56e1409e8834857d0f9e1f2b872df551ec40228fcc"
     },
     {
       "path": "dist_librechat/03_librechat_skills/references/vda_8d_assessment_rubric.json",
@@ -258,8 +258,8 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/scripts/case_kb_manager.py",
-      "size_bytes": 13718,
-      "sha256": "d40e05e91f146c9f9b117c5592c61351e4e4630b0e0b730fb3c761b30f39f8e7"
+      "size_bytes": 31094,
+      "sha256": "376aa8b77baa1c81bcc054383c3a3699a5a357ba071e3b9d559a097a93f0721f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/scripts/escalation_evaluator.py",
@@ -282,6 +282,11 @@
       "sha256": "def7203dcd509b1561cd9035505c3bb0e47fabf79f5bd4c505edc3141cdd6475"
     },
     {
+      "path": "dist_librechat/03_librechat_skills/scripts/intake_toc_and_context.py",
+      "size_bytes": 42200,
+      "sha256": "de286df3acd9bd269a61b52855af713ea724abcae2f594b071d6a38a8fb4246e"
+    },
+    {
       "path": "dist_librechat/03_librechat_skills/scripts/mermaid_8d.py",
       "size_bytes": 3347,
       "sha256": "284fea1dedc4c8b87f9cbe6d6a58f169eb5744a5dd36bf61f1888762903e7298"
@@ -302,6 +307,11 @@
       "sha256": "6504c2b7340d4578f50771eff8e2a949039e8bcc728bf91e39952fa82df27589"
     },
     {
+      "path": "dist_librechat/03_librechat_skills/scripts/slice_reader.py",
+      "size_bytes": 13876,
+      "sha256": "6a9cc3d9c1a52e035f653dc5804e21fbb71545a6274047787b4d798562c90f83"
+    },
+    {
       "path": "dist_librechat/03_librechat_skills/scripts/stats_8d.py",
       "size_bytes": 12310,
       "sha256": "e63119754f6a31d73832a627e30d95048daf6042980be288020a09b38d1eacad"
@@ -317,6 +327,11 @@
       "sha256": "acc168dee6b8bc69b7f192c76ea44549501d684001a907626e477cac9ce991e8"
     },
     {
+      "path": "dist_librechat/03_librechat_skills/scripts/verify_fidelity.py",
+      "size_bytes": 12788,
+      "sha256": "fc0555a3ca38d65a83d3bfabe4f5ab8ab5a0b1f9a61a901774a030b0af7920a7"
+    },
+    {
       "path": "dist_librechat/03_librechat_skills/scripts/vision_evidence_ingestor.py",
       "size_bytes": 9689,
       "sha256": "5e624e88f25c73bb1a4ab510729afc847c8ab4c5df33434681a348b3af9f7dff"
@@ -328,23 +343,38 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/SKILL.md",
-      "size_bytes": 3181,
-      "sha256": "2ec2f26d972fb4b44fb679c6792285891ab8183a1bc81dd35930d18251d5efff"
+      "size_bytes": 4882,
+      "sha256": "564484e8017b37e779d39707d306263cba23eb6de63d1e9f333d38e0e5dcdb99"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/references/kb_index.json",
-      "size_bytes": 21718,
-      "sha256": "bb5d26fe392336d32d9f79514389171c870101f370e7277fc9beff792dbbd429"
+      "size_bytes": 21817,
+      "sha256": "0ccefce67b559397588aefe398676a307ccf8495af982b087072ba954787139f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/references/tool_routing_rules.yaml",
-      "size_bytes": 5038,
-      "sha256": "d33d006508c95f8c91b18400c5560b18b9297cbabe9bd1899d002927735e6cf4"
+      "size_bytes": 5289,
+      "sha256": "9a8599bf72ca57f821f14c56e1409e8834857d0f9e1f2b872df551ec40228fcc"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/scripts/case_kb_manager.py",
-      "size_bytes": 13718,
-      "sha256": "d40e05e91f146c9f9b117c5592c61351e4e4630b0e0b730fb3c761b30f39f8e7"
+      "size_bytes": 31094,
+      "sha256": "376aa8b77baa1c81bcc054383c3a3699a5a357ba071e3b9d559a097a93f0721f"
+    },
+    {
+      "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/scripts/intake_toc_and_context.py",
+      "size_bytes": 42200,
+      "sha256": "de286df3acd9bd269a61b52855af713ea724abcae2f594b071d6a38a8fb4246e"
+    },
+    {
+      "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/scripts/slice_reader.py",
+      "size_bytes": 13876,
+      "sha256": "6a9cc3d9c1a52e035f653dc5804e21fbb71545a6274047787b4d798562c90f83"
+    },
+    {
+      "path": "dist_librechat/03_librechat_skills/skills/8d-case-core/scripts/verify_fidelity.py",
+      "size_bytes": 12788,
+      "sha256": "fc0555a3ca38d65a83d3bfabe4f5ab8ab5a0b1f9a61a901774a030b0af7920a7"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-fmea-cp-ppf-advisor/LICENSE",
@@ -354,7 +384,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-fmea-cp-ppf-advisor/SKILL.md",
       "size_bytes": 2682,
-      "sha256": "7ff68a7aba465aefd696f42674f7a22cfa980a9edfa81a298e7ff6c82eecbab1"
+      "sha256": "a859883877f8239509bdc4e86de9759d51238fa6f9780386a8b16340f4f691ea"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-fmea-cp-ppf-advisor/scripts/fmea_ap_engine.py",
@@ -369,7 +399,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-initial-escalation-evaluation/SKILL.md",
       "size_bytes": 3084,
-      "sha256": "5a88a111736d2ea6bd4d1bfb1cf9e0502c47e27c57ae84ca1ecbd94cf0036cb0"
+      "sha256": "45377cb40595392f127afce66ef4d37ecef2683d1345900379dd976970a439cc"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-initial-escalation-evaluation/references/escalation_rules.yaml",
@@ -378,8 +408,8 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-initial-escalation-evaluation/scripts/case_kb_manager.py",
-      "size_bytes": 13718,
-      "sha256": "d40e05e91f146c9f9b117c5592c61351e4e4630b0e0b730fb3c761b30f39f8e7"
+      "size_bytes": 31094,
+      "sha256": "376aa8b77baa1c81bcc054383c3a3699a5a357ba071e3b9d559a097a93f0721f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-initial-escalation-evaluation/scripts/escalation_evaluator.py",
@@ -394,12 +424,12 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-multimodal-vision-inspector/SKILL.md",
       "size_bytes": 3100,
-      "sha256": "3909f5c686426be4845728e4da8038f40b83a1fafe83eea03b36f0e6377f6b33"
+      "sha256": "635ce01d5c6b3e874008fe15135f22522f0da7af70611bb3cd7bb48ff39c93ae"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-multimodal-vision-inspector/scripts/case_kb_manager.py",
-      "size_bytes": 13718,
-      "sha256": "d40e05e91f146c9f9b117c5592c61351e4e4630b0e0b730fb3c761b30f39f8e7"
+      "size_bytes": 31094,
+      "sha256": "376aa8b77baa1c81bcc054383c3a3699a5a357ba071e3b9d559a097a93f0721f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-multimodal-vision-inspector/scripts/image_prep.py",
@@ -419,7 +449,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-rca-ishikawa-5why/SKILL.md",
       "size_bytes": 2756,
-      "sha256": "317e3b9dac274d1ba7060b7b40ce52a7f6033be447f85db35f286fe89c99f82c"
+      "sha256": "718d6e17e69861687a58c18d9b4a17e4d86ff483d9666b7c9da11469bb2365b9"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-rca-ishikawa-5why/scripts/mermaid_8d.py",
@@ -439,7 +469,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-report-auditor-and-scorer/SKILL.md",
       "size_bytes": 2734,
-      "sha256": "1674f15d82cfee5d1a9ebb4ef7d83313ebd2c32a02832341c42d17cbf50f7b44"
+      "sha256": "d93ef1c58c8fffd801ba947181ba22cdb9eda93f97ad0e7c396bb7afea591e0b"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-report-auditor-and-scorer/references/vda_8d_assessment_rubric.json",
@@ -453,8 +483,8 @@
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-report-auditor-and-scorer/scripts/case_kb_manager.py",
-      "size_bytes": 13718,
-      "sha256": "d40e05e91f146c9f9b117c5592c61351e4e4630b0e0b730fb3c761b30f39f8e7"
+      "size_bytes": 31094,
+      "sha256": "376aa8b77baa1c81bcc054383c3a3699a5a357ba071e3b9d559a097a93f0721f"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-stats-and-msa/LICENSE",
@@ -464,7 +494,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-stats-and-msa/SKILL.md",
       "size_bytes": 2934,
-      "sha256": "3cabac4230a2bcf172bc761f697cd4fa8744e5705d8a5152ec39c7ca2d9c881e"
+      "sha256": "c1758833d64461628528f26901fc865f0c79d1cd10463a77d1ceb1c201a72c6d"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-stats-and-msa/scripts/stats_8d.py",
@@ -479,7 +509,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-vda-aiag-excel-suite/SKILL.md",
       "size_bytes": 2673,
-      "sha256": "1b91dd87a47e7edf1388d00e530962efa44a84561125a738719fe8ebd426c59f"
+      "sha256": "907004c75ed867b8b52b136e5f76107ded5ed697f00d10a8b415139d3631e635"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-vda-aiag-excel-suite/references/template_registry.json",
@@ -519,7 +549,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-vda63-process-auditor/SKILL.md",
       "size_bytes": 2481,
-      "sha256": "4ffae16f6f59aeb327ff879a7913d57bf6e9f76b7ffb8a4b38bd93eefe18ed70"
+      "sha256": "71e00f479b48d708e59de42ff4096ef3c7be8ecf2e8b09dfd0ebb468e7dab8a5"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/8d-vda63-process-auditor/scripts/vda63_scorer.py",
@@ -534,7 +564,7 @@
     {
       "path": "dist_librechat/03_librechat_skills/skills/automotive-risk-assessment-v3/SKILL.md",
       "size_bytes": 2773,
-      "sha256": "d4b2919b43a80ee4059f5fe5c6598202a7469c5a9a6bf048f400231b6a929c19"
+      "sha256": "53bc3cb6d4159840a2ebe8a0610d3a8f5d3d4eff8e6387ccc56ec5219bd000f1"
     },
     {
       "path": "dist_librechat/03_librechat_skills/skills/automotive-risk-assessment-v3/references/risk_input_schema_v3.json",
@@ -578,8 +608,8 @@
     },
     {
       "path": "dist_librechat/04_evals_and_setup/tests/test_end_to_end.py",
-      "size_bytes": 36838,
-      "sha256": "de8e18ac05b24c2006dbbe24f327115284602e93a78f3eb3db5d1c971ce12599"
+      "size_bytes": 53012,
+      "sha256": "40f95b7fe621091a1d65db49ca1de2bb29f2e0c6c04dfa70849fc597e70d34d4"
     },
     {
       "path": "dist_librechat/04_evals_and_setup/walkthrough.md",
@@ -588,8 +618,8 @@
     },
     {
       "path": "dist_librechat/05_management_presentation/blame_the_process_management_deck_en.json",
-      "size_bytes": 14175,
-      "sha256": "2489fc17294e5638382c21e77b5624ca77b0b2925ab78188f6f7b922bab29886"
+      "size_bytes": 14580,
+      "sha256": "8ed677b8fb380614113ec2d02b65db8207ad2fd5f4ddc49f81325fe2258dae0d"
     },
     {
       "path": "dist_librechat/LICENSE",
@@ -598,8 +628,8 @@
     },
     {
       "path": "dist_librechat/README.md",
-      "size_bytes": 1272,
-      "sha256": "82f577af4e2908d268044584bbbb4aea8343520279e3cd39a43b2a1d2cebc471"
+      "size_bytes": 1302,
+      "sha256": "9e9e5eec8966918a5ce21b05ce0c457d8b1a0f7c26d677a71ed52be29e338718"
     }
   ]
 }

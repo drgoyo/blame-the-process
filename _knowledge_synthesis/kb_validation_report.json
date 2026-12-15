@@ -11,9 +11,9 @@
   "files": [
     {
       "path": "00_llm_master_compendium_8d_and_quality.md",
-      "chars": 4377,
-      "section_count": 4,
-      "max_section_chars": 1020,
+      "chars": 5467,
+      "section_count": 5,
+      "max_section_chars": 1057,
       "errors": [],
       "warnings": [],
       "status": "PASS"

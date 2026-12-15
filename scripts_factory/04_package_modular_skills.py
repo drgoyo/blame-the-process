@@ -39,35 +39,35 @@ FEATURES_CODE = [
 SKILL_SPECS: list[dict[str, Any]] = [
     {
         "name": "8d-case-core",
-        "description": "Manages active automotive 8D case state (/mnt/data/case_kb_master.json), 100% SHA-256 upload ingestion, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX XML exports.",
+        "description": "Manages active automotive 8D case state (/mnt/data/case_kb_master.json), mathematically verified 100% TOC/file/user-input context capture, Two-Pass Navigation Maps, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX XML exports.",
         "standards_mapped": ["IATF 16949:2016 (10.2.3)", "VDA Volume 8D (2018)", "VDA Volume 7 QDX", "OWASP LLM01:2026"],
         "required_tools": [
-            {"tool": "execute_code", "purpose": "Run case_kb_manager.py in /mnt/data to persist verified state and audit gates."},
+            {"tool": "execute_code", "purpose": "Run case_kb_manager.py, intake_toc_and_context.py, slice_reader.py, and verify_fidelity.py in /mnt/data."},
         ],
         "optional_tools": [
             {"tool": "file_search", "purpose": "Resolve standards references using references/kb_index.json (never query active uploads via File Search)."},
             {"tool": "ask_user_question", "purpose": "Confirm Pre-8D container choice or resolve open hard-stop blockers (<= 3 options)."},
         ],
-        "scripts": ["case_kb_manager.py"],
+        "scripts": ["case_kb_manager.py", "intake_toc_and_context.py", "slice_reader.py", "verify_fidelity.py"],
         "refs": ["kb_index.json", "tool_routing_rules.yaml"],
         "templates": [],
-        "when_to_use": "Trigger at D0 intake, whenever new case files arrive in /mnt/data, on session resumption (> 24h pause), before phase transitions, or when generating a QDX XML export.",
+        "when_to_use": "Trigger at D0 intake, on every new upload in /mnt/data, on every substantive user chat turn (user_inputs_ledger), on session resumption (> 24h pause), before phase transitions, or when generating a QDX XML export.",
         "checklist": [
-            "Register 100% of uploaded case artifacts via `ingest_file()` with verified SHA-256 hashes.",
-            "Maintain `/mnt/data/case_kb_master.json` as Single Source of Truth and refresh `/mnt/data/case_briefing.md`.",
-            "Run `audit_case()` before recommending D3/D4/D5/D6/D8 sign-off.",
-            "Separate Clock 1 (Customer SLA) and Clock 2 (Technical Proof); never invent missing inputs.",
+            "Step 1 (Intake & Topological TOC Sync): Register 100% of uploaded artifacts via `ingest_file(..., intake_dir='/mnt/data/intake')` or `intake_toc_and_context.py` to emit `<src_id>_inventory.json` and `<src_id>_clean.md` (plus `<src_id>_nav.md` sidecar on >150 pages or >1.8 MiB) without altering originals.",
+            "Step 2 (Mathematical Fidelity Proof): Run `verify_fidelity.py` on every `<src_id>_inventory.json` to verify 100% numeric & sign multiset invariance (`numeric_invariants_ok`) and exact `Lstart-Lend` Nav-Map pointers (`nav_pointers_ok`).",
+            "Step 3 (Two-Pass Slicing & 100% Set Reconciliation): Inspect `slice_reader.py --nav-only`, systematically read every unit/sheet/ghost page with `--mark-consumed` (`scan_coverage == 1.0`), resolve `<50`-alnum `ocr_required_pages` or `PENDING_VISION` items, and lock via deterministic `mark_source_complete()`.",
+            "Step 4 (User-Input Ledger & Quality Gates): Archive every substantive user turn via `log_user_input()` (`INP-xxx`), resolve to `CONSUMED_100PCT` via `mark_user_input_consumed()` with verified `EV-xxx`, run `audit_case()`, and refresh `/mnt/data/case_briefing.md` via `save_master()`.",
         ],
         "workflow": [
             "Initialize or load `/mnt/data/case_kb_master.json` using `create_empty_case()`.",
-            "Ingest uploaded CSV/XLSX/PDF/image files via `ingest_file(master, path, role)`.",
-            "Update discipline payloads, check 6M blindspots with `check_6m_blindspots()`, and validate gates with `audit_case()`.",
-            "Persist state and regenerate `/mnt/data/case_briefing.md` via `save_master()`.",
+            "Run `ingest_file(master, path, role, intake_dir='/mnt/data/intake')` (or `intake_toc_and_context.py`) followed immediately by `verify_fidelity.py --inventory /mnt/data/intake/<src_id>_inventory.json`.",
+            "For multi-page (>15 pages) or multi-sheet files, run `slice_reader.py --nav-only` and consume all `required_unit_ids` (`--pages`, `--section`, `--sheet`, `--lines` with `--mark-consumed`), resolve any `OCR_OR_VISION_REQUIRED` / `PENDING_VISION` flags via `resolve_ocr_or_vision()`, and verify completion via `mark_source_complete()`.",
+            "Log every substantive user turn with `log_user_input()`, bind extracted facts to `EV-xxx` via `mark_user_input_consumed()`, validate `audit_case()` (`0` open `CRITICAL` hard stops), and persist `/mnt/data/case_briefing.md` (with the 100% Context Coverage bar) via `save_master()`.",
         ],
         "constraints": [
-            "MUST NEVER evaluate active uploaded case files solely through File Search.",
-            "MUST NEVER accept human/operator error alone as D4 root cause without a systemic cause.",
-            "MUST NEVER accept retraining alone as D5 permanent corrective action without technical error-proofing.",
+            "MUST NEVER overwrite original uploaded files or mark a source `PROCESSED_100PCT` when `scan_coverage < 1.0`, `numeric_invariants_ok == False`, or `ghost_pages` / `ocr_required_pages` / `PENDING_VISION` remain unresolved.",
+            "MUST NEVER evaluate active uploaded case files solely through File Search or leave `user_inputs_ledger` entries in `PENDING` status before sign-off.",
+            "MUST NEVER accept human/operator error alone as D4 root cause or retraining alone as D5 permanent corrective action.",
             "MUST preserve Human-in-the-Loop approval (`PENDING_HUMAN_REVIEW`) for formal sign-offs.",
         ],
     },
@@ -362,7 +362,7 @@ SKILL_SPECS: list[dict[str, Any]] = [
 def _render_skill_md(spec: dict[str, Any]) -> str:
     fm = {
         "name": spec["name"],
-        "version": "1.0.0",
+        "version": "1.1.0",
         "author": AUTHOR,
         "license": LICENSE,
         "description": spec["description"],
@@ -408,16 +408,16 @@ def _render_skill_md(spec: dict[str, Any]) -> str:
 def _render_all_in_one_skill_md() -> str:
     fm = {
         "name": "blame-the-process-all-in-one",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "author": AUTHOR,
         "license": LICENSE,
-        "description": "Combined all-in-one LibreChat skill bundling all 10 modular automotive 8D, vision, statistics, VDA/AIAG FMEA/8D/6.3 audit, Excel export, and Risk Assessment v3.1 engines for single-slot LibreChat deployments.",
+        "description": "Combined all-in-one LibreChat skill bundling all 10 modular automotive 8D, 100% TOC/file/user-input capture, vision, statistics, VDA/AIAG FMEA/8D/6.3 audit, Excel export, and Risk Assessment v3.1 engines for single-slot LibreChat deployments.",
         "min_librechat_version": MIN_LIBRECHAT_VERSION,
         "recommended_librechat_version": REC_LIBRECHAT_VERSION,
         "librechat_features_required": FEATURES_CODE,
         "tools_in_context": {
             "required": [
-                {"tool": "execute_code", "purpose": "Run all 14 deterministic Python scripts inside /mnt/data Stateful Conversation Workspace."},
+                {"tool": "execute_code", "purpose": "Run all 17 deterministic Python scripts inside /mnt/data Stateful Conversation Workspace."},
             ],
             "optional": [
                 {"tool": "vision", "purpose": "Analyze uploaded photos, microsections, drawings, schematics, and plots."},

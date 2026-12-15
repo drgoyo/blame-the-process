@@ -1,11 +1,11 @@
 ---
 name: blame-the-process-all-in-one
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Combined all-in-one LibreChat skill bundling all 10 modular automotive
-  8D, vision, statistics, VDA/AIAG FMEA/8D/6.3 audit, Excel export, and Risk Assessment
-  v3.1 engines for single-slot LibreChat deployments.
+  8D, 100% TOC/file/user-input capture, vision, statistics, VDA/AIAG FMEA/8D/6.3 audit,
+  Excel export, and Risk Assessment v3.1 engines for single-slot LibreChat deployments.
 min_librechat_version: v0.8.8
 recommended_librechat_version: v0.8.9
 librechat_features_required:
@@ -15,7 +15,7 @@ librechat_features_required:
 tools_in_context:
   required:
   - tool: execute_code
-    purpose: Run all 14 deterministic Python scripts inside /mnt/data Stateful Conversation
+    purpose: Run all 17 deterministic Python scripts inside /mnt/data Stateful Conversation
       Workspace.
   optional:
   - tool: vision
@@ -47,7 +47,7 @@ standards_mapped:
 - **Deployment Mode:** Single-slot fallback bundle combining all 10 modular skills (prefer the 10 individual ZIPs for maximum Progressive Disclosure efficiency).
 
 ## Bundled Capabilities
-- **8d-case-core:** Manages active automotive 8D case state (/mnt/data/case_kb_master.json), 100% SHA-256 upload ingestion, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX XML exports.
+- **8d-case-core:** Manages active automotive 8D case state (/mnt/data/case_kb_master.json), mathematically verified 100% TOC/file/user-input context capture, Two-Pass Navigation Maps, 30-second resumption briefings, 6M blindspots, core quality gates, and QDX XML exports.
 - **8d-initial-escalation-evaluation:** Evaluates D0, D2, and D3 automotive escalation severity (SEV-1..4) and scope (SCOPE-1..4) using escalation_rules.yaml, hard safety/line-stop overrides, and Precautionary Hold against premature L0_GREEN.
 - **8d-multimodal-vision-inspector:** Inspects damage photos, microsections, GD&T drawings, schematic flows, and plots with lossless quadrant crops and strict separation between VERIFIED VISUAL_OBSERVATION and linked DERIVED_HYPOTHESIS.
 - **8d-rca-ishikawa-5why:** Validates 6M Ishikawa evidence governance, Kepner-Tregoe IS/IS-NOT distinctions, separate RCO/RCE 3-Legged 5-Why reverse-logic chains, and Automotive Engineering Slate Mermaid RCA/FTA diagrams.

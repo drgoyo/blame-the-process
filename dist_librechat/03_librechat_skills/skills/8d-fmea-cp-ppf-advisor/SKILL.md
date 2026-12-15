@@ -1,6 +1,6 @@
 ---
 name: 8d-fmea-cp-ppf-advisor
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Computes AIAG-VDA 2019 FMEA Action Priority (H/M/L - never RPN), checks

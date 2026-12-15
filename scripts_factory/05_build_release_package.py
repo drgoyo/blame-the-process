@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build SHA256_MANIFEST.json and production LibreChat Release ZIP v1.0.0.
+"""Build SHA256_MANIFEST.json and production LibreChat Release ZIP v1.1.0.
 
 Author: David Oertel
 License: MIT
@@ -15,7 +15,7 @@ from pathlib import Path
 
 AUTHOR = "David Oertel"
 LICENSE = "MIT"
-RELEASE_NAME = "Blame_the_Process_LibreChat_Release_v1.0.0.zip"
+RELEASE_NAME = "Blame_the_Process_LibreChat_Release_v1.1.0.zip"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = REPO_ROOT / "dist_librechat"
@@ -66,8 +66,8 @@ def build_release() -> dict[str, str | int]:
     ]
 
     manifest = {
-        "schema_version": "1.0",
-        "release_tag": "v1.0.0",
+        "schema_version": "1.1",
+        "release_tag": "v1.1.0",
         "author": AUTHOR,
         "license": LICENSE,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),

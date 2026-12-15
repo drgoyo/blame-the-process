@@ -1,6 +1,6 @@
 ---
 name: 8d-stats-and-msa
-version: 1.0.0
+version: 1.1.0
 author: David Oertel
 license: MIT
 description: Executes deterministic automotive quality statistics (MSA Type 1, VDA

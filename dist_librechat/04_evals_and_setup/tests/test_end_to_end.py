@@ -911,3 +911,379 @@ def test_adversarial_evaluator_regressions(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         risk_v3.evaluate_and_export(bad_loc, tmp_path / "bad_loc.xlsx")
 
+
+# ---------------------------------------------------------------------------
+# 10. v1.1.0 Mathematical 100% TOC, File Upload & User-Input Context Capture
+# ---------------------------------------------------------------------------
+
+
+def _build_synthetic_offset_ghost_scan_pdf(pdf_path: Path) -> Path:
+    """Create a 6-page PDF with cover ghost page, TOC, delta=+2 logical pages, unlisted ghost page, and scan-only page."""
+    import io
+    from pypdf import PdfReader, PdfWriter
+
+    doc = fitz.open()
+    page_specs = [
+        # Physical 1: Cover page outside TOC -> Ghost Page
+        "ENGINEERING QUALITY REPORT\nConfidential Teardown Dossier Batch 2026-44\nReference Value 99.85%",
+        # Physical 2: In-text Table of Contents
+        "Table of Contents\n1. Dimensional Inspection ............ 1\n2. Metallography Summary ............ 2",
+        # Physical 3 -> Logical Page 1 (delta = +2)
+        "1. Dimensional Inspection\nMeasured Bore Diameter: 24.03 mm (Spec 24.00 +/- 0.05 mm), Cpk 1.48.\nPage 1 of 2",
+        # Physical 4 -> Logical Page 2 (delta = +2)
+        "2. Metallography Summary\nCore Hardness: 412 HV10, Case Depth: 0.62 mm across 15 specimens.\nPage 2 of 2",
+        # Physical 5: Unlisted Appendix outside TOC without logical footer -> Ghost Page
+        "Appendix Z Unlisted Deviation Log\nResidual Torque Drift -4.2% observed on Fixture Rig B7 during warm-up.",
+        # Physical 6: Scan-only stub (< 50 alphanumeric chars) -> Ghost Page + OCR_OR_VISION_REQUIRED
+        "Scan06",
+    ]
+    for text in page_specs:
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((50, 80), text, fontsize=11)
+    raw_bytes = doc.tobytes()
+    doc.close()
+
+    reader = PdfReader(io.BytesIO(raw_bytes))
+    writer = PdfWriter()
+    for p in reader.pages:
+        writer.add_page(p)
+    # Add explicit PDF bookmarks covering only physical pages 2..4 (0-based indices 1, 2, 3)
+    writer.add_outline_item(title="Table of Contents", page_number=1)
+    writer.add_outline_item(title="1. Dimensional Inspection", page_number=2)
+    writer.add_outline_item(title="2. Metallography Summary", page_number=3)
+    with pdf_path.open("wb") as f:
+        writer.write(f)
+    return pdf_path
+
+
+def test_v110_pdf_topological_offset_ghost_and_scan_only_pages(tmp_path: Path) -> None:
+    import intake_toc_and_context as itc
+    import verify_fidelity as vf
+
+    pdf_p = _build_synthetic_offset_ghost_scan_pdf(tmp_path / "teardown_report.pdf")
+    intake_dir = tmp_path / "intake"
+    res = itc.process_intake(pdf_p, src_id="SRC-001", intake_dir=intake_dir)
+
+    assert res["file_type"] == "pdf"
+    assert res["total_physical_units"] == 6
+    assert res["ghost_pages"] == [1, 5, 6]
+    assert res["ocr_required_pages"] == [6]
+
+    inv = json.loads(Path(res["inventory_path"]).read_text(encoding="utf-8"))
+    assert inv["offset_map"]["dominant_delta_offset"] == 2
+    assert inv["offset_map"]["physical_to_logical"]["3"] == 1
+    assert inv["offset_map"]["physical_to_logical"]["4"] == 2
+
+    clean_md = Path(res["clean_md_path"]).read_text(encoding="utf-8")
+    assert "[p.1|pdf:3]" in clean_md
+    assert "[p.2|pdf:4]" in clean_md
+    assert "GHOST_PAGE" in clean_md
+    assert "OCR_OR_VISION_REQUIRED" in clean_md
+
+    fidelity = vf.verify_intake_fidelity(res["inventory_path"])
+    assert fidelity["nul_bytes_ok"] is True
+    assert fidelity["numeric_invariants_ok"] is True, fidelity
+    assert fidelity["nav_pointers_ok"] is True, fidelity["pointer_errors"]
+    assert fidelity["coverage_complete"] is False
+
+
+def test_v110_xlsx_multisheet_hidden_veryhidden_and_slice_reader(tmp_path: Path) -> None:
+    import intake_toc_and_context as itc
+    import slice_reader as sr
+    import verify_fidelity as vf
+
+    xlsx_p = tmp_path / "production_audit.xlsx"
+    wb = openpyxl.Workbook()
+    ws_main = wb.active
+    ws_main.title = "Measurements"
+    ws_main.append(["PartID", "Force_N", "Delta_Pct"])
+    for idx in range(1, 245):
+        ws_main.append([f"P-{idx:04d}", round(300.0 + idx * 0.25, 2), "-0.5%"])
+
+    ws_hidden = wb.create_sheet("HiddenCalib")
+    ws_hidden.sheet_state = "hidden"
+    ws_hidden.append(["GaugeID", "Offset_mm", "FormulaCheck"])
+    ws_hidden.append(["G-101", -0.015, "=SUM(10,5)"])
+
+    ws_vh = wb.create_sheet("VeryHiddenRaw")
+    ws_vh.sheet_state = "veryHidden"
+    ws_vh.append(["Channel", "FaultRatio"])
+    ws_vh.append(["CH-9", "#DIV/0!"])
+    wb.save(xlsx_p)
+    wb.close()
+
+    intake_dir = tmp_path / "intake"
+    res = itc.process_intake(xlsx_p, src_id="SRC-002", intake_dir=intake_dir, chunk_rows=200)
+    inv = json.loads(Path(res["inventory_path"]).read_text(encoding="utf-8"))
+
+    vis_map = {s["sheet_name"]: s["visibility"] for s in inv["sheets_metadata"]}
+    assert vis_map == {
+        "Measurements": "visible",
+        "HiddenCalib": "hidden",
+        "VeryHiddenRaw": "veryHidden",
+    }
+    vh_meta = next(s for s in inv["sheets_metadata"] if s["sheet_name"] == "VeryHiddenRaw")
+    assert vh_meta["formula_error_count"] == 1
+    assert res["required_unit_count"] == 4  # 2 chunks for Measurements + 1 HiddenCalib + 1 VeryHiddenRaw
+
+    fid = vf.verify_intake_fidelity(res["inventory_path"])
+    assert fid["numeric_invariants_ok"] is True
+    assert fid["nav_pointers_ok"] is True
+
+    nav = sr.read_slice(res["inventory_path"], nav_only=True)
+    assert nav["scan_coverage"] == 0.0
+    assert len(nav["unconsumed_unit_ids"]) == 4
+
+    s1 = sr.read_slice(res["inventory_path"], sheet_name="Measurements", mark_consumed=True)
+    assert s1["scan_coverage"] == 0.5
+    s2 = sr.read_slice(res["inventory_path"], sheet_name="HiddenCalib", mark_consumed=True)
+    assert "-0.015" in s2["content"]
+    s3 = sr.read_slice(res["inventory_path"], sheet_name="VeryHiddenRaw", mark_consumed=True)
+    assert s3["scan_coverage"] == 1.0
+    assert s3["unconsumed_unit_ids"] == []
+
+
+def test_v110_verify_fidelity_catches_numeric_drop_and_broken_nav_pointer(tmp_path: Path) -> None:
+    import intake_toc_and_context as itc
+    import verify_fidelity as vf
+
+    md_p = tmp_path / "lab_notes.md"
+    md_p.write_text(
+        "# Section 1 Force Test\nMeasured peak load 314.75 N at -20.5 C with +/-0.12 tolerance.\n\n"
+        "# Section 2 Leak Rate\nHelium leak rate 1.25e-4 mbar*l/s across 30 samples.\n",
+        encoding="utf-8",
+    )
+    intake_dir = tmp_path / "intake"
+    res = itc.process_intake(md_p, src_id="SRC-003", intake_dir=intake_dir)
+    clean_p = Path(res["clean_md_path"])
+    original_clean = clean_p.read_text(encoding="utf-8")
+
+    assert vf.verify_intake_fidelity(res["inventory_path"])["intake_integrity_ok"] is True
+
+    # 1. Tamper with a single numeric token in clean.md -> numeric_invariants_ok MUST fail
+    clean_p.write_text(original_clean.replace("314.75", "DELETED_VALUE"), encoding="utf-8")
+    tampered_num = vf.verify_intake_fidelity(res["inventory_path"])
+    assert tampered_num["numeric_invariants_ok"] is False
+    assert "314.75" in tampered_num["missing_numbers"]
+
+    # 2. Restore number, corrupt Nav-Map Lstart-Lend pointer -> nav_pointers_ok MUST fail
+    corrupted_ptr = original_clean.replace("`L11-", "`L12-", 1)
+    clean_p.write_text(corrupted_ptr, encoding="utf-8")
+    tampered_ptr = vf.verify_intake_fidelity(res["inventory_path"])
+    assert tampered_ptr["nav_pointers_ok"] is False
+    assert len(tampered_ptr["pointer_errors"]) >= 1
+
+
+def test_v110_no_honor_system_mark_source_complete_hard_refusal_and_pass(tmp_path: Path) -> None:
+    import slice_reader as sr
+
+    pdf_p = _build_synthetic_offset_ghost_scan_pdf(tmp_path / "gate_check.pdf")
+    intake_dir = tmp_path / "intake"
+    master = case_kb_manager.create_empty_case("CASE-V110-PDF", "PDF Hard Coverage Gate")
+    src = case_kb_manager.ingest_file(master, pdf_p, role="teardown_dossier", intake_dir=intake_dir)
+    inv_p = Path(src["inventory_path"])
+
+    # Read only pages 1-3 (50% coverage) -> mark_source_complete MUST raise ValueError & keep PARTIAL
+    sr.read_slice(inv_p, pages_spec="1-3", mark_consumed=True)
+    with pytest.raises(ValueError, match="scan_coverage"):
+        case_kb_manager.mark_source_complete(master, src["src_id"], intake_dir=intake_dir)
+    assert src["status"] == "PARTIAL"
+
+    # Consume remaining pages 4-6 (scan_coverage == 1.0), but page 6 OCR is still unresolved -> MUST refuse
+    sr.read_slice(inv_p, pages_spec="4-6", mark_consumed=True)
+    with pytest.raises(ValueError, match="ocr_required_pages"):
+        case_kb_manager.mark_source_complete(master, src["src_id"], intake_dir=intake_dir)
+
+    audit_mid = case_kb_manager.audit_case(master)
+    mid_gates = {h["gate"] for h in audit_mid["hard_stops"]}
+    assert "INTAKE_SOURCE_INCOMPLETE" in mid_gates
+    assert "INTAKE_OCR_OR_VISION_OPEN" in mid_gates
+
+    # Resolve scan-only page 6 after visual/OCR inspection -> mark_source_complete MUST succeed
+    case_kb_manager.resolve_ocr_or_vision(master, src["src_id"], resolved_pages=[6], intake_dir=intake_dir)
+    done = case_kb_manager.mark_source_complete(master, src["src_id"], intake_dir=intake_dir)
+    assert done["status"] == "PROCESSED_100PCT"
+    assert done["scan_coverage"] == 1.0
+    assert case_kb_manager.audit_case(master)["audit_passed"] is True
+
+
+def test_v110_user_inputs_ledger_critical_gate_and_context_coverage_bar(tmp_path: Path) -> None:
+    import slice_reader as sr
+
+    csv_p = tmp_path / "clean_lot.csv"
+    csv_p.write_text("lot,defect_count\nL-01,4\nL-02,0\n", encoding="utf-8")
+    intake_dir = tmp_path / "intake"
+
+    master = case_kb_manager.create_empty_case("CASE-LEDGER", "User Input Ledger Verification")
+    src = case_kb_manager.ingest_file(master, csv_p, role="lot_table", intake_dir=intake_dir)
+    sr.read_slice(src["inventory_path"], sheet_name="csv", mark_consumed=True)
+    case_kb_manager.mark_source_complete(master, src["src_id"], intake_dir=intake_dir)
+
+    inp = case_kb_manager.log_user_input(
+        master,
+        turn_id=1,
+        raw_text="Customer reported 4 leaking units out of 250 inspected at -30 C ambient.",
+        discipline_hint="D2",
+    )
+    assert inp["inp_id"] == "INP-001"
+    assert inp["status"] == "PENDING"
+    assert {"4", "250", "-30"}.issubset(set(inp["extracted_numbers"]))
+
+    # Unconsumed user turn MUST block audit_case with CRITICAL USER_INPUT_UNCONSUMED
+    audit_pending = case_kb_manager.audit_case(master)
+    assert audit_pending["audit_passed"] is False
+    assert any(
+        h["gate"] == "USER_INPUT_UNCONSUMED" and h.get("severity") == "CRITICAL"
+        for h in audit_pending["hard_stops"]
+    )
+
+    # Linking to a non-existent EV-999 MUST raise ValueError
+    with pytest.raises(ValueError, match="EV-999"):
+        case_kb_manager.mark_user_input_consumed(master, "INP-001", ["EV-999"])
+
+    # Register verified evidence EV-001 and resolve INP-001
+    master["evidence"].append(
+        {
+            "ev_id": "EV-001",
+            "src_id": "SRC-001",
+            "summary": "4/250 leaking units at -30 C recorded in D2.",
+            "verification_status": "VERIFIED",
+        }
+    )
+    resolved = case_kb_manager.mark_user_input_consumed(
+        master,
+        "INP-001",
+        ["EV-001"],
+        resolution_note="Mapped customer count and -30 C boundary condition into D2 5W2H.",
+    )
+    assert resolved["status"] == "CONSUMED_100PCT"
+
+    audit_ok = case_kb_manager.audit_case(master)
+    assert audit_ok["audit_passed"] is True
+
+    briefing = case_kb_manager.render_case_briefing_md(master)
+    assert "**100% Context Coverage:** Files: 1/1 [100%] | Units/Pages: 1/1 | User Inputs: 1/1 | Open Gaps: 0" in briefing
+    xml_out = case_kb_manager.export_case_xml(master)
+    assert "<UserInputsLedger>" in xml_out
+    assert 'status="CONSUMED_100PCT"' in xml_out
+
+
+def test_v110_docx_eml_image_pending_vision_cli_and_zip_packaging(tmp_path: Path) -> None:
+    import docx as py_docx
+    import zipfile
+
+    intake_dir = tmp_path / "intake"
+    master = case_kb_manager.create_empty_case("CASE-MULTI", "Multimodal & CLI Intake")
+
+    # 1. DOCX with headings and table
+    docx_p = tmp_path / "8d_minutes.docx"
+    d = py_docx.Document()
+    d.add_heading("1. Containment Review", level=1)
+    d.add_paragraph("Sorted 480 pieces with 12 rejects (2.5%).")
+    tbl = d.add_table(rows=2, cols=2)
+    tbl.cell(0, 0).text = "Location"
+    tbl.cell(0, 1).text = "Qty"
+    tbl.cell(1, 0).text = "Warehouse"
+    tbl.cell(1, 1).text = "480"
+    d.save(docx_p)
+
+    s_docx = case_kb_manager.ingest_file(master, docx_p, intake_dir=intake_dir)
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "slice_reader.py"),
+            "--inventory",
+            s_docx["inventory_path"],
+            "--section",
+            "SEC-01",
+            "--mark-consumed",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "verify_fidelity.py"),
+            "--inventory",
+            s_docx["inventory_path"],
+            "--require-complete",
+        ],
+        check=True,
+    )
+    case_kb_manager.mark_source_complete(master, s_docx["src_id"], intake_dir=intake_dir)
+
+    # 2. EML message via CLI intake
+    eml_p = tmp_path / "customer_alert.eml"
+    eml_p.write_text(
+        "From: sqe@customer-oem.example\n"
+        "To: quality@supplier.example\n"
+        "Date: Tue, 15 Dec 2026 08:30:00 +0000\n"
+        "Subject: Line Alert Batch 7710\n"
+        "Content-Type: text/plain; charset=utf-8\n\n"
+        "Observed 3 cracked housings at torque 18.5 Nm.\n",
+        encoding="utf-8",
+    )
+    s_eml = case_kb_manager.ingest_file(master, eml_p)
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "intake_toc_and_context.py"),
+            "--file",
+            str(eml_p),
+            "--src-id",
+            s_eml["src_id"],
+            "--intake-dir",
+            str(intake_dir),
+            "--force-sidecar",
+        ],
+        check=True,
+    )
+    assert (intake_dir / f"{s_eml['src_id']}_nav.md").is_file()
+    for sec in ("SEC-01", "SEC-02"):
+        subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS_DIR / "slice_reader.py"),
+                "--inventory",
+                str(intake_dir / f"{s_eml['src_id']}_inventory.json"),
+                "--section",
+                sec,
+                "--mark-consumed",
+            ],
+            check=True,
+        )
+    case_kb_manager.mark_source_complete(master, s_eml["src_id"], intake_dir=intake_dir)
+
+    # 3. Image PENDING_VISION -> blocked until vision_evidence_ingestor + resolve_ocr_or_vision
+    img_p = _make_sample_png(tmp_path / "fracture_macro.png")
+    s_img = case_kb_manager.ingest_file(master, img_p, role="damage_photo", intake_dir=intake_dir)
+    assert s_img["pending_vision"] is True
+    with pytest.raises(ValueError, match="pending_vision"):
+        case_kb_manager.mark_source_complete(master, s_img["src_id"], intake_dir=intake_dir)
+
+    ev = vision_ingestor.add_vision_evidence(
+        master,
+        src_id=s_img["src_id"],
+        modality="DAMAGE_PHOTO",
+        evidence_kind="VISUAL_OBSERVATION",
+        summary="Radial fracture line 3.4 mm at flange fillet; scale bar visible.",
+    )
+    case_kb_manager.resolve_ocr_or_vision(master, s_img["src_id"], vision_ev_id=ev["ev_id"], intake_dir=intake_dir)
+    assert case_kb_manager.mark_source_complete(master, s_img["src_id"], intake_dir=intake_dir)["status"] == "PROCESSED_100PCT"
+    assert case_kb_manager.audit_case(master)["audit_passed"] is True
+
+    # 4. Verify packaged ZIPs contain all 4 scripts in 8d-case-core & All-in-One
+    expected_core_scripts = {
+        "case_kb_manager.py",
+        "intake_toc_and_context.py",
+        "slice_reader.py",
+        "verify_fidelity.py",
+    }
+    with zipfile.ZipFile(DIST_ROOT / "03_librechat_skills" / "8d-case-core.zip", "r") as zf:
+        names = {Path(n).name for n in zf.namelist()}
+        assert expected_core_scripts.issubset(names)
+    with zipfile.ZipFile(DIST_ROOT / "03_librechat_skills" / "blame-the-process-all-in-one-skill.zip", "r") as zf:
+        names = {Path(n).name for n in zf.namelist()}
+        assert expected_core_scripts.issubset(names)
+
+
